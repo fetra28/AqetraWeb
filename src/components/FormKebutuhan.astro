@@ -1,0 +1,95 @@
+---
+const kolom = [
+  { id: 'nama', label: 'Nama', auto: 'name', galat: 'Tulis nama Anda.' },
+  { id: 'usaha', label: 'Nama usaha atau perusahaan', auto: 'organization', galat: 'Tulis nama usaha atau perusahaan Anda.' },
+] as const;
+---
+
+<noscript><style is:inline>#form-kebutuhan { display: none; }</style></noscript>
+<form id="form-kebutuhan" novalidate>
+  {
+    kolom.map((k) => (
+      <div>
+        <label for={k.id}>{k.label}</label>
+        <input id={k.id} name={k.id} maxlength="100" autocomplete={k.auto} required aria-describedby={`${k.id}-galat`} />
+        <p class="galat" id={`${k.id}-galat`} data-pesan={k.galat} />
+      </div>
+    ))
+  }
+  <div>
+    <label for="pilihan">Layanan</label>
+    <select id="pilihan" name="layanan" required aria-describedby="pilihan-galat">
+      <option value="">Pilih layanan</option>
+      <option>Sistem web</option>
+      <option>ERP</option>
+      <option>IoT</option>
+      <option>Belum yakin</option>
+    </select>
+    <p class="galat" id="pilihan-galat" data-pesan="Pilih layanan, atau pilih Belum yakin."></p>
+  </div>
+  <div>
+    <label for="kebutuhan">Kebutuhan</label>
+    <textarea id="kebutuhan" name="kebutuhan" rows="5" maxlength="1000" required aria-describedby="kebutuhan-bantuan kebutuhan-galat"></textarea>
+    <p class="bantuan" id="kebutuhan-bantuan">Misalnya: stok di dua gudang sering tidak cocok. Maksimal 1.000 karakter.</p>
+    <p class="galat" id="kebutuhan-galat" data-pesan="Ceritakan kebutuhan Anda secara singkat."></p>
+  </div>
+  <button class="tombol" type="submit">Lanjutkan ke WhatsApp</button>
+  <div role="status">
+    <p id="hasil" hidden>
+      Pesan Anda sudah disiapkan. Tekan kirim di WhatsApp untuk mengirimnya.
+      <a class="tautan" target="_blank" rel="noopener">WhatsApp tidak terbuka? Buka dari sini</a>
+    </p>
+  </div>
+</form>
+
+<script>
+  import { susunPesan, tautanWa } from '../lib/whatsapp';
+
+  type Kolom = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const form = document.querySelector<HTMLFormElement>('#form-kebutuhan')!;
+  const hasil = document.querySelector<HTMLElement>('#hasil')!;
+  const semua = [...form.querySelectorAll<Kolom>('input, select, textarea')];
+
+  const periksa = (k: Kolom) => {
+    const kosong = !k.value.trim();
+    const galat = document.getElementById(`${k.id}-galat`)!;
+    k.setAttribute('aria-invalid', String(kosong));
+    galat.textContent = kosong ? galat.dataset.pesan! : '';
+    return !kosong;
+  };
+
+  form.addEventListener('input', (e) => {
+    const k = e.target as Kolom;
+    hasil.hidden = true;
+    if (k.getAttribute('aria-invalid') === 'true') periksa(k);
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const salah = semua.filter((k) => !periksa(k));
+    if (salah.length) {
+      hasil.hidden = true;
+      salah[0].focus();
+      return;
+    }
+    const [nama, usaha, layanan, kebutuhan] = semua.map((k) => k.value);
+    const url = tautanWa(susunPesan({ nama, usaha, layanan, kebutuhan }));
+    hasil.querySelector('a')!.href = url;
+    hasil.hidden = false;
+    window.open(url, '_blank', 'noopener');
+  });
+</script>
+
+<style>
+  form { display: grid; gap: 1.25rem; padding: clamp(1.25rem, 4vw, 2.25rem); border: 1px solid var(--garis); border-radius: 12px; background: #fff; }
+  form > div { min-width: 0; }
+  label { display: block; margin-bottom: 0.4rem; color: var(--navy); font-weight: 650; }
+  input, select, textarea { width: 100%; min-height: 3rem; padding: 0.65rem 0.85rem; border: 1px solid #6b7f99; border-radius: 8px; background: #fff; color: var(--navy); font: inherit; }
+  textarea { display: block; resize: vertical; }
+  :is(input, select, textarea):hover { border-color: var(--biru); }
+  [aria-invalid='true'] { border: 2px solid var(--salah); }
+  .bantuan { margin-top: 0.35rem; font-size: 0.875rem; }
+  .galat { color: var(--salah); font-size: 0.9375rem; font-weight: 600; }
+  #hasil { padding: 1rem 1.25rem; border-radius: 8px; background: var(--muda); color: var(--navy); }
+  #hasil a { display: flex; }
+</style>

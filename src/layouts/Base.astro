@@ -1,0 +1,175 @@
+---
+import '@fontsource-variable/plus-jakarta-sans';
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { draf, kontak } from '../lib/situs';
+import { pesanAwal, tautanKonsultasi, tautanWa } from '../lib/whatsapp';
+
+interface Props {
+  judul: string;
+  deskripsi: string;
+}
+const { judul, deskripsi } = Astro.props;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{judul}</title>
+    <meta name="description" content={deskripsi} />
+    {draf && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={judul} />
+    <meta property="og:description" content={deskripsi} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+  </head>
+  <body>
+    <a class="lewati" href="#isi">Langsung ke isi</a>
+    {
+      draf && (
+        <aside class="draf" aria-label="Status situs">
+          <strong>Versi draf.</strong> Bagian bertanda [ISI] menunggu data dari pemilik.
+        </aside>
+      )
+    }
+    <header>
+      <div class="pulau">
+        <a class="merek" href="/">
+          <Image src={logo} alt="" width={44} densities={[1, 2]} loading="eager" />
+          <span class="nama">Aqetra Dev</span>
+          <span class="kini" aria-hidden="true"></span>
+        </a>
+        <nav id="menu" aria-label="Menu utama">
+          <a href="/#layanan">Layanan</a>
+          <a href="/#cara-kerja">Cara kerja</a>
+          <a href="/#tanya-jawab">Tanya jawab</a>
+        </nav>
+        <a class="tombol" href={tautanKonsultasi} target="_blank" rel="noopener">Jadwalkan konsultasi</a>
+        <button class="buka" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menu">
+          <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true">
+            <path d="M0 1.5h22M0 8h22M0 14.5h22" stroke="currentColor" stroke-width="2.5"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+    <noscript><style is:inline>#menu { height: auto !important; visibility: visible !important; } .buka { display: none !important; }</style></noscript>
+
+    <main id="isi" tabindex="-1"><slot /></main>
+
+    <footer>
+      <div class="wadah">
+        <p class="merek">
+          <Image src={logo} alt="" width={44} densities={[1, 2]} />
+          Aqetra Dev
+        </p>
+        <address>
+          <span>WhatsApp: {kontak.whatsapp ? <a href={tautanWa(pesanAwal.umum)}>+{kontak.whatsapp}</a> : '[ISI: nomor]'}</span>
+          {!kontak.cal && <span>Cal.com: [ISI: tautan]</span>}
+          <span>Email: {kontak.email ? <a href={`mailto:${kontak.email}`}>{kontak.email}</a> : '[ISI: email]'}</span>
+          <span>{kontak.lokasi || '[ISI: kota atau alamat]'}</span>
+        </address>
+        <a class="tautan" href="/kebijakan-privasi">Kebijakan privasi</a>
+      </div>
+    </footer>
+
+    <script>
+      const pulau = document.querySelector<HTMLElement>('.pulau')!;
+      const tombol = pulau.querySelector<HTMLButtonElement>('.buka')!;
+      const kini = pulau.querySelector('.kini')!;
+
+      const buka = (ya: boolean) => {
+        pulau.classList.toggle('terbuka', ya);
+        tombol.setAttribute('aria-expanded', String(ya));
+      };
+      tombol.addEventListener('click', () => {
+        buka(!pulau.classList.contains('terbuka'));
+        // Di desktop tombol hilang saat pulau melebar, jadi fokus pindah ke menu.
+        if (!tombol.offsetParent) pulau.querySelector<HTMLElement>('nav a')!.focus();
+      });
+      pulau.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && matchMedia('(min-width: 48rem)').matches && buka(true));
+      pulau.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && matchMedia('(min-width: 48rem)').matches && buka(false));
+      pulau.querySelector('nav')!.addEventListener('click', (e) => (e.target as Element).closest('a') && buka(false));
+      document.addEventListener('click', (e) => !pulau.contains(e.target as Node) && buka(false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !pulau.classList.contains('terbuka')) return;
+        const dalamMenu = pulau.contains(document.activeElement);
+        buka(false);
+        if (dalamMenu) tombol.focus();
+      });
+
+      const bagian = [...document.querySelectorAll<HTMLElement>('[data-bagian]')];
+      const ikuti = () => {
+        pulau.classList.toggle('ringkas', scrollY > 80);
+        const aktif = bagian.findLast((b) => b.getBoundingClientRect().top < innerHeight * 0.4);
+        const nama = aktif?.dataset.bagian ?? '';
+        if (kini.textContent !== nama) kini.textContent = nama;
+      };
+      addEventListener('scroll', ikuti, { passive: true });
+      ikuti();
+    </script>
+  </body>
+</html>
+
+<style>
+  .lewati { position: absolute; left: 1rem; top: -5rem; z-index: 3; padding: 0.75rem 1rem; background: #fff; }
+  .lewati:focus { top: 0.5rem; }
+  main:focus { outline: none; }
+  .draf { padding: 0.5rem 1.25rem; background: var(--navy); color: #fff; font-size: 0.875rem; text-align: center; }
+
+  .merek { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--navy); font-size: 1.125rem; font-weight: 750; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
+  .merek img { height: auto; }
+
+  /* Tinggi header tetap, supaya pulau yang membesar tidak menggeser isi halaman. */
+  header { position: sticky; top: 0.75rem; z-index: 2; height: 3.75rem; margin-top: 0.75rem; pointer-events: none; }
+  .pulau {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem;
+    width: calc(100% - 1.5rem); max-width: 46rem; margin-inline: auto; padding: 0.5rem 0.5rem 0.5rem 0.9rem;
+    border: 1px solid rgb(0 32 72 / 0.12); border-radius: 1.875rem;
+    background: rgb(255 255 255 / 0.72); backdrop-filter: blur(14px) saturate(1.6);
+    box-shadow: 0 8px 28px rgb(0 32 72 / 0.14); /* menandai pulau melayang di atas isi */
+    pointer-events: auto;
+    transition: max-width 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .pulau.ringkas { max-width: 27rem; }
+  @media (prefers-reduced-transparency: reduce) { .pulau { background: #fff; } }
+
+  .pulau .merek { flex: 1 1 0; min-width: 0; min-height: 2.75rem; font-size: 1rem; gap: 0.5rem; }
+  .pulau .merek img { width: 36px; }
+  .kini { display: none; }
+  .ringkas:not(.terbuka) .kini:not(:empty) { display: inline; overflow: hidden; text-overflow: ellipsis; }
+  .ringkas:not(.terbuka) .nama:has(+ .kini:not(:empty)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pulau .tombol { min-height: 2.75rem; padding: 0.4rem 1rem; border-radius: 1.375rem; font-size: 0.9375rem; white-space: nowrap; }
+  nav a { display: flex; align-items: center; min-height: 2.75rem; color: var(--navy); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+  nav a:hover { color: var(--biru); text-decoration: underline; }
+  .buka { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--navy); }
+  .buka:hover, .buka:active { background: rgb(0 32 72 / 0.08); }
+
+  @media (max-width: 47.99rem) {
+    nav { order: 1; width: 100%; height: 0; overflow: clip; visibility: hidden; transition: height 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), visibility 0.35s; }
+    .terbuka nav { height: auto; visibility: visible; }
+    .pulau.terbuka { max-width: 46rem; background: rgb(255 255 255 / 0.92); }
+    nav a { min-height: 3.25rem; padding-left: 0.25rem; font-size: 1.125rem; }
+  }
+  @media (min-width: 48rem) {
+    .pulau.terbuka { max-width: 46rem; }
+    nav { display: flex; gap: 2rem; margin-right: 1.25rem; transition: opacity 0.3s 0.1s; }
+    @starting-style { nav { opacity: 0; } }
+    .ringkas:not(.terbuka) nav, .pulau:not(.ringkas) .buka, .terbuka .buka { display: none; }
+  }
+  /* Di HP hanya logo yang tampil, supaya teks tombol tidak terpotong. Nama tetap terbaca pembaca layar. */
+  @media (max-width: 27.99rem) {
+    .pulau .nama { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .pulau .kini { display: none !important; }
+  }
+
+  footer { padding-block: 3rem; border-top: 1px solid var(--garis); }
+  footer .wadah { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2.5rem; }
+  address { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; font-style: normal; font-size: 0.9375rem; }
+</style>

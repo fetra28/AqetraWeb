@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import { kontak } from '../lib/situs';
+---
+
+<Base judul="Kebijakan privasi | Aqetra Dev" deskripsi="Cara Aqetra Dev menangani data yang Anda kirim lewat WhatsApp.">
+  <article class="wadah bagian">
+    <h1>Kebijakan privasi</h1>
+    <p>Halaman ini menjelaskan data yang kami terima saat Anda menghubungi Aqetra Dev lewat situs ini.</p>
+
+    <h2>Isian form</h2>
+    <p>Nama, nama usaha, pilihan layanan, dan kebutuhan yang Anda tulis disusun menjadi pesan di browser Anda, lalu dibuka di WhatsApp. Situs ini tidak menyimpan isian tersebut. Kami baru menerimanya setelah Anda menekan kirim di WhatsApp.</p>
+
+    <h2>Data yang kami terima lewat WhatsApp</h2>
+    <p>Kami menerima nomor WhatsApp, nama profil, dan isi percakapan Anda. Data ini kami pakai untuk membalas pesan, memahami kebutuhan, dan menyiapkan penawaran.</p>
+    <p>WhatsApp dijalankan oleh pihak lain dan memiliki kebijakan privasinya sendiri.</p>
+
+    <h2>Jadwal konsultasi lewat Cal.com</h2>
+    <p>Tombol Jadwalkan konsultasi membuka halaman Cal.com. Nama, email, waktu, dan keterangan yang Anda isi di sana diproses oleh Cal.com, lalu diteruskan kepada kami untuk mengatur pertemuan. Cal.com memiliki kebijakan privasinya sendiri.</p>
+
+    <h2>Cookie dan pelacakan</h2>
+    <p>Situs ini tidak memasang cookie atau alat analitik.</p>
+
+    <h2>Hak Anda</h2>
+    <p>Anda bisa meminta salinan, perbaikan, atau penghapusan data Anda, sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi. Kirim permintaan ke {kontak.email ? <a href={`mailto:${kontak.email}`}>{kontak.email}</a> : '[ISI: email]'}.</p>
+  </article>
+</Base>
+
+<style>
+  article { max-width: 44rem; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 1.25rem; }
+  h2 { font-size: 1.375rem; margin: 2.25rem 0 0.6rem; }
+  p + p { margin-top: 0.75rem; }
+</style>

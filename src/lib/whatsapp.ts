@@ -5,7 +5,7 @@ export const pesanAwal = {
   konsultasi: 'Halo Aqetra Dev, saya ingin menjadwalkan konsultasi tentang kebutuhan sistem di bisnis saya.',
   web: 'Halo Aqetra Dev, saya ingin berdiskusi tentang sistem web untuk bisnis saya.',
   erp: 'Halo Aqetra Dev, saya ingin berdiskusi tentang ERP untuk bisnis saya.',
-  iot: 'Halo Aqetra Dev, saya ingin berdiskusi tentang kebutuhan IoT di bisnis saya.',
+  integrasi: 'Halo Aqetra Dev, saya ingin berdiskusi tentang integrasi sistem di bisnis saya.',
 };
 
 // Tanpa nomor, wa.me meminta pengguna memilih kontak, jadi tautan tetap bisa dicoba selama draf.

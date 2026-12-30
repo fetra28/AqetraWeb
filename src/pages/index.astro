@@ -11,8 +11,8 @@ const awal = hitungStok(jumlahAwal);
 const perjalanan = [
   { jam: '08.12', sistem: 'Portal web', judul: 'Pelanggan memesan', isi: 'Pesanan masuk lewat portal, tanpa disalin ulang dari chat.', data: `${jumlahAwal} dus kopi bubuk`, kunci: 'pesanan' },
   { jam: '08.13', sistem: 'ERP', judul: 'Stok dan jadwal ikut berubah', isi: 'ERP memotong stok dan membuat jadwal kerja untuk gudang.', data: awal.perubahan, kunci: 'perubahan' },
-  { jam: '13.00', sistem: 'Sensor IoT', judul: 'Gudang tetap terpantau', isi: 'Sensor mencatat suhu selama barang disimpan.', data: 'Suhu 24,6 °C' },
-  { jam: '16.30', sistem: 'Dashboard', judul: 'Manajer melihat semuanya', isi: 'Status, stok, dan catatan suhu ada di satu layar.', data: awal.status, kunci: 'status' },
+  { jam: '08.14', sistem: 'Integrasi', judul: 'Tagihan ikut tercatat', isi: 'Data pesanan diteruskan ke aplikasi akuntansi yang sudah dipakai.', data: 'Faktur 0142' },
+  { jam: '16.30', sistem: 'Dashboard', judul: 'Manajer melihat semuanya', isi: 'Status, stok, dan tagihan ada di satu layar.', data: awal.status, kunci: 'status' },
 ];
 
 const tahapan = [
@@ -27,14 +27,14 @@ const faq = tanyaJawab.filter((t) => t.jawab || draf);
 ---
 
 <Base
-  judul="Aqetra Dev: sistem web, ERP, dan IoT custom"
-  deskripsi="Aqetra Dev membangun sistem web, ERP, dan perangkat IoT yang mengikuti cara kerja perusahaan dan UMKM."
+  judul="Aqetra Dev: software custom, ERP, dan integrasi sistem"
+  deskripsi="Aqetra Dev membangun sistem web, ERP, dan integrasi antar aplikasi yang mengikuti cara kerja perusahaan dan UMKM."
 >
   <section class="hero wadah">
     <div>
       <h1>Sistem yang dibuat mengikuti cara kerja bisnis Anda</h1>
       <p class="pengantar">
-        Aqetra Dev membangun sistem web, ERP, dan perangkat IoT untuk perusahaan dan UMKM yang operasionalnya sudah tidak muat lagi di Excel.
+        Aqetra Dev membangun software custom: sistem web, ERP, dan integrasi antar aplikasi. Untuk perusahaan dan UMKM yang operasionalnya sudah tidak muat lagi di Excel.
       </p>
       <div class="aksi">
         <a class="tombol" href={tautanKonsultasi} target="_blank" rel="noopener">Jadwalkan konsultasi</a>
@@ -60,16 +60,10 @@ const faq = tanyaJawab.filter((t) => t.jawab || draf);
             <span class="batang" data-batang style={`--isi: ${awal.sisa / stokAwal}`}></span>
           </dd>
         </div>
-        <div>
-          <dt>Sensor gudang</dt>
-          <dd>
-            24,6 °C, dalam batas
-            <svg viewBox="0 0 240 36" aria-hidden="true"><path d="M0 6h240" stroke="#6b7f99" stroke-dasharray="4 5"></path><path class="suhu" pathLength="1" d="M0 26 C30 28 40 18 68 20 S110 30 138 24 S186 14 206 19 S230 22 240 20" fill="none" stroke="#2080f0" stroke-width="3"></path></svg>
-          </dd>
-        </div>
+        <div><dt>Akuntansi</dt><dd>Faktur tercatat pukul 08.14</dd></div>
       </dl>
       <p class="siap" role="status" data-isi="status">{awal.status}</p>
-      <figcaption>Ilustrasi. Satu pesanan yang tercatat di web, ERP, dan sensor.</figcaption>
+      <figcaption>Ilustrasi. Satu pesanan yang tercatat di web, ERP, dan akuntansi.</figcaption>
     </figure>
   </section>
 
@@ -80,7 +74,7 @@ const faq = tanyaJawab.filter((t) => t.jawab || draf);
         <li>Stok di Excel berbeda dengan stok di gudang.</li>
         <li>Status pesanan harus ditanyakan satu per satu lewat chat.</li>
         <li>Laporan bulanan baru selesai setelah datanya tidak lagi berguna.</li>
-        <li>Kondisi mesin atau ruang simpan baru diketahui saat sudah bermasalah.</li>
+        <li>Data yang sama diketik ulang di beberapa aplikasi.</li>
       </ul>
     </div>
   </section>
@@ -118,14 +112,14 @@ const faq = tanyaJawab.filter((t) => t.jawab || draf);
         <a class="tautan" href={tautanWa(pesanAwal.web)} target="_blank" rel="noopener">Diskusikan sistem web</a>
       </article>
       <article>
-        <h3>Pembuatan IoT</h3>
-        <p>Untuk kondisi lapangan yang masih dicatat manual. Contohnya pemantau suhu, pencatat jam mesin, dan pelacak pemakaian energi.</p>
-        <div class="simulasi" id="simulasi-iot">
-          <p><span>Simulasi: suhu gudang <b>24,6 °C</b>, batas 30 °C</span><strong role="status">Dalam batas</strong></p>
-          <span class="batang" style="--isi: 0.615"></span>
-          <button class="tombol garis" type="button">Buka pintu gudang</button>
+        <h3>Integrasi sistem</h3>
+        <p>Untuk aplikasi yang sudah dipakai tetapi belum saling terhubung. Contohnya marketplace, akuntansi, dan pembayaran.</p>
+        <div class="simulasi" id="simulasi-integrasi">
+          <p><span>Simulasi: pesanan marketplace</span><strong role="status">3 pesanan belum masuk ERP</strong></p>
+          <span class="batang" style="--isi: 0"></span>
+          <button class="tombol garis" type="button">Sinkronkan</button>
         </div>
-        <a class="tautan" href={tautanWa(pesanAwal.iot)} target="_blank" rel="noopener">Diskusikan IoT</a>
+        <a class="tautan" href={tautanWa(pesanAwal.integrasi)} target="_blank" rel="noopener">Diskusikan integrasi</a>
       </article>
       <dl class="skala">
         <div><dt>Untuk UMKM</dt><dd>Mulai dari satu kebutuhan yang paling mendesak, misalnya stok atau pesanan. Bagian lain bisa ditambahkan kemudian.</dd></div>
@@ -137,7 +131,7 @@ const faq = tanyaJawab.filter((t) => t.jawab || draf);
   <section class="muda bagian" data-bagian="Pesanan">
     <div class="wadah">
       <h2>Perjalanan satu pesanan</h2>
-      <p class="pengantar">Begini web, ERP, dan IoT bisa bekerja pada pesanan yang sama. Ini contoh penerapan, bukan proyek klien.</p>
+      <p class="pengantar">Begini web, ERP, dan integrasi bisa bekerja pada pesanan yang sama. Ini contoh penerapan, bukan proyek klien.</p>
       <ol class="jalan">
         {
           perjalanan.map((p) => (
@@ -215,12 +209,12 @@ const faq = tanyaJawab.filter((t) => t.jawab || draf);
   // Browser bisa memulihkan posisi penggeser setelah halaman dimuat ulang.
   terapkan(pengatur[0].valueAsNumber);
 
-  const simulasi = (id: string, saatUbah: (aktif: boolean, kotak: HTMLElement) => { tombol: string; status: string; isi: number }) => {
+  const simulasi = (id: string, saatUbah: (aktif: boolean) => { tombol: string; status: string; isi: number }) => {
     const kotak = document.getElementById(id)!;
     const tombol = kotak.querySelector('button')!;
     tombol.addEventListener('click', () => {
       const aktif = kotak.classList.toggle('aktif');
-      const hasil = saatUbah(aktif, kotak);
+      const hasil = saatUbah(aktif);
       tombol.textContent = hasil.tombol;
       kotak.querySelector('strong')!.textContent = hasil.status;
       kotak.querySelector<HTMLElement>('.batang')!.style.setProperty('--isi', String(hasil.isi));
@@ -233,13 +227,11 @@ const faq = tanyaJawab.filter((t) => t.jawab || draf);
       : { tombol: 'Setujui', status: 'Menunggu persetujuan', isi: 0.5 },
   );
 
-  simulasi('simulasi-iot', (aktif, kotak) => {
-    const suhu = aktif ? 32.4 : 24.6;
-    kotak.querySelector('b')!.textContent = `${suhu.toLocaleString('id-ID')} °C`;
-    return aktif
-      ? { tombol: 'Tutup pintu gudang', status: 'Peringatan dikirim ke manajer', isi: suhu / 40 }
-      : { tombol: 'Buka pintu gudang', status: 'Dalam batas', isi: suhu / 40 };
-  });
+  simulasi('simulasi-integrasi', (aktif) =>
+    aktif
+      ? { tombol: 'Ulangi', status: '3 pesanan sudah masuk ERP', isi: 1 }
+      : { tombol: 'Sinkronkan', status: '3 pesanan belum masuk ERP', isi: 0 },
+  );
 </script>
 
 <style>
@@ -258,21 +250,17 @@ const faq = tanyaJawab.filter((t) => t.jawab || draf);
   .pesanan dl > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.75rem; padding: 1.1rem 1.5rem; border-bottom: 1px dashed #9fb2c9; }
   .pesanan dt { font-size: 0.9375rem; }
   .pesanan dd { color: var(--navy); font-weight: 650; }
-  .pesanan svg { display: block; width: 100%; height: auto; margin-top: 0.6rem; }
   .atur { display: block; margin-top: 0.75rem; font-size: 0.9375rem; }
   .atur input { display: block; width: 100%; height: 2.75rem; margin: 0.35rem 0 0; outline-offset: 0; accent-color: #7db8ff; cursor: grab; }
   .atur input:active { cursor: grabbing; }
   .kepala :focus-visible { outline-color: #fff; }
   .hasil-stok { color: #fff; font-weight: 700; }
   .batang { display: block; height: 10px; margin-top: 0.6rem; overflow: hidden; border-radius: 3px; background: var(--garis); }
-  .batang::before { content: ''; display: block; height: 100%; background: var(--biru); transform: scaleX(var(--isi)); transform-origin: left; transition: transform 0.5s ease-out, background-color 0.5s; }
+  .batang::before { content: ''; display: block; height: 100%; background: var(--biru); transform: scaleX(var(--isi)); transform-origin: left; transition: transform 0.5s ease-out; }
   .simulasi { margin-block: 1.25rem 0.5rem; padding: 1.1rem 1.25rem 1.25rem; border-radius: 12px; background: var(--muda); }
   .simulasi p { margin: 0; font-size: 0.9375rem; }
   .simulasi strong { display: block; color: var(--navy); font-size: 1.0625rem; }
-  .simulasi b { color: var(--navy); font-variant-numeric: tabular-nums; }
   .simulasi .tombol { margin-top: 1rem; min-height: 2.75rem; padding-block: 0.4rem; background: #fff; }
-  #simulasi-iot.aktif strong { color: var(--salah); }
-  #simulasi-iot.aktif .batang::before { background: var(--salah); }
   .siap { padding: 1rem 1.5rem; border: 1px solid var(--garis); border-top: 0; border-radius: 0 0 12px 12px; color: var(--biru); font-weight: 700; }
   figcaption { margin-top: 0.75rem; font-size: 0.875rem; }
 
@@ -341,8 +329,7 @@ const faq = tanyaJawab.filter((t) => t.jawab || draf);
     .pesanan dl > div:nth-child(1) { animation-delay: 0.25s; }
     .pesanan dl > div:nth-child(2) { animation-delay: 0.55s; }
     .pesanan dl > div:nth-child(3) { animation-delay: 0.85s; }
-    .siap { animation-delay: 1.5s; }
-    .suhu { stroke-dasharray: 1; animation: gambar 1.2s 1s ease-out both; }
+    .siap { animation-delay: 1.15s; }
 
     /* Tanpa dukungan scroll timeline, garis tampil penuh dan diam. */
     @supports (animation-timeline: view()) {
@@ -362,7 +349,6 @@ const faq = tanyaJawab.filter((t) => t.jawab || draf);
     }
   }
   @keyframes muncul { from { opacity: 0; transform: translateY(10px); } }
-  @keyframes gambar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes isi-tegak { from { transform: scaleY(0); } }
   @keyframes isi-datar { from { transform: scaleX(0); } }
   @keyframes titik { from { background: #fff; } }

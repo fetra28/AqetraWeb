@@ -2,8 +2,8 @@
 export const kontak = {
   whatsapp: '', // format internasional tanpa + atau spasi, misalnya 628xxxxxxxxxx
   cal: '', // tautan acara Cal.com, misalnya https://cal.com/nama/konsultasi
-  email: '',
-  lokasi: '',
+  email: 'aqetradev@gmail.com',
+  lokasi: 'Banjarmasin, Kalimantan Selatan',
 };
 
 // Jawaban kosong hanya terlihat selama draf, lalu disembunyikan.
@@ -17,7 +17,7 @@ export const tanyaJawab = [
   { tanya: 'Siapa pemilik kode dan datanya setelah proyek selesai?', jawab: '' },
   { tanya: 'Apakah sistem custom cocok untuk usaha kecil, dan berapa kisaran biaya awalnya?', jawab: '' },
   { tanya: 'Bagaimana biaya dan pembayarannya dihitung?', jawab: '' },
-  { tanya: 'Apa yang terjadi pada perangkat IoT saat internet terputus?', jawab: '' },
+  { tanya: 'Apakah sistem baru bisa terhubung dengan aplikasi yang sudah kami pakai?', jawab: '' },
   { tanya: 'Siapa yang menangani perbaikan setelah rilis?', jawab: '' },
 ];
 

@@ -23,6 +23,7 @@ const isActive = (href: string) => {
   return pathname === href || pathname.startsWith(`${href}/`);
 };
 
+const activeNavLabel = navigasi.find((item) => item.href !== '/' && isActive(item.href))?.label ?? '';
 const waUmum = tautanWa(pesanAwal.umum);
 
 const baseJsonLd: Record<string, unknown>[] = [
@@ -84,18 +85,19 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
       draf && (
         <aside class="draft-banner" aria-label="Status situs">
           <div class="container">
-            <strong>Mode Draf.</strong> Situs tidak diindeks mesin pencari sampai nomor WhatsApp dan domain produksi dikonfigurasi di{' '}
-            <code>src/lib/situs.ts</code> &amp; <code>astro.config.mjs</code>.
+            <strong>Mode Draf.</strong> Situs tidak diindeks mesin pencari sampai nomor WhatsApp dan domain produksi
+            dikonfigurasi di <code>src/lib/situs.ts</code> &amp; <code>astro.config.mjs</code>.
           </div>
         </aside>
       )
     }
 
     <header class="site-header">
-      <div class="nav-island">
+      <div class="pulau" data-default-label={activeNavLabel}>
         <a class="brand" href="/" aria-label={`${studio.nama} — Beranda`}>
           <Image src={logo} alt="" width={36} height={36} densities={[1, 2]} loading="eager" />
-          <span class="brand-name">{studio.nama}</span>
+          <span class="nama">{studio.nama}</span>
+          <span class="kini" aria-hidden="true">{activeNavLabel}</span>
         </a>
 
         <nav id="menu-utama" class="nav-links" aria-label="Navigasi utama">
@@ -108,31 +110,29 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
           }
         </nav>
 
-        <div class="nav-actions">
-          <a class="btn btn-primary nav-cta" href="/kontak">Diskusikan Proyek</a>
-          <button
-            class="menu-toggle"
-            type="button"
-            aria-controls="menu-utama"
-            aria-expanded="false"
-            aria-label="Buka menu navigasi"
-          >
-            <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
-              <path d="M0 1.5h20M0 7h20M0 12.5h20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg>
-          </button>
-        </div>
+        <a class="btn btn-primary nav-cta" href="/kontak">Diskusikan Proyek</a>
+
+        <button
+          class="buka"
+          type="button"
+          aria-controls="menu-utama"
+          aria-expanded="false"
+          aria-label="Buka menu navigasi"
+        >
+          <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
+            <path d="M0 1.5h20M0 7h20M0 12.5h20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </button>
       </div>
     </header>
 
     <noscript>
       <style is:inline>
-        .nav-links {
-          display: flex !important;
+        #menu-utama {
           height: auto !important;
           visibility: visible !important;
         }
-        .menu-toggle {
+        .buka {
           display: none !important;
         }
       </style>
@@ -147,7 +147,7 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
         <div class="footer-brand">
           <a class="brand" href="/">
             <Image src={logo} alt="" width={36} height={36} densities={[1, 2]} />
-            <span class="brand-name">{studio.nama}</span>
+            <span class="nama">{studio.nama}</span>
           </a>
           <p class="footer-desc">{studio.posisi}</p>
           <p class="footer-loc">{studio.lokasi}</p>
@@ -198,38 +198,63 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
     </footer>
 
     <script>
-      const island = document.querySelector<HTMLElement>('.nav-island');
-      const toggle = island?.querySelector<HTMLButtonElement>('.menu-toggle');
-      const nav = island?.querySelector<HTMLElement>('#menu-utama');
+      const pulau = document.querySelector<HTMLElement>('.pulau');
+      const tombol = pulau?.querySelector<HTMLButtonElement>('.buka');
+      const kini = pulau?.querySelector<HTMLElement>('.kini');
+      const nav = pulau?.querySelector<HTMLElement>('#menu-utama');
 
-      if (island && toggle && nav) {
-        const setOpen = (open: boolean) => {
-          island.classList.toggle('is-open', open);
-          toggle.setAttribute('aria-expanded', String(open));
-          toggle.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+      if (pulau && tombol && kini && nav) {
+        const defaultLabel = pulau.dataset.defaultLabel ?? '';
+
+        const buka = (ya: boolean) => {
+          pulau.classList.toggle('terbuka', ya);
+          tombol.setAttribute('aria-expanded', String(ya));
+          tombol.setAttribute('aria-label', ya ? 'Tutup menu navigasi' : 'Buka menu navigasi');
         };
 
-        toggle.addEventListener('click', () => {
-          const next = !island.classList.contains('is-open');
-          setOpen(next);
-          if (next) nav.querySelector<HTMLElement>('a')?.focus();
+        tombol.addEventListener('click', () => {
+          const next = !pulau.classList.contains('terbuka');
+          buka(next);
+          if (next && !tombol.offsetParent) {
+            nav.querySelector<HTMLElement>('a')?.focus();
+          }
+        });
+
+        pulau.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse' && matchMedia('(min-width: 56rem)').matches) buka(true);
+        });
+
+        pulau.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'mouse' && matchMedia('(min-width: 56rem)').matches) buka(false);
         });
 
         nav.addEventListener('click', (e) => {
-          if ((e.target as Element).closest('a')) setOpen(false);
+          if ((e.target as Element).closest('a')) buka(false);
         });
 
         document.addEventListener('click', (e) => {
-          if (!island.contains(e.target as Node)) setOpen(false);
+          if (!pulau.contains(e.target as Node)) buka(false);
         });
 
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && island.classList.contains('is-open')) {
-            const inside = island.contains(document.activeElement);
-            setOpen(false);
-            if (inside) toggle.focus();
-          }
+          if (e.key !== 'Escape' || !pulau.classList.contains('terbuka')) return;
+          const dalamMenu = pulau.contains(document.activeElement);
+          buka(false);
+          if (dalamMenu) tombol.focus();
         });
+
+        const bagian = [...document.querySelectorAll<HTMLElement>('[data-bagian]')];
+        const ikuti = () => {
+          pulau.classList.toggle('ringkas', scrollY > 80);
+          if (bagian.length > 0) {
+            const aktif = bagian.findLast((b) => b.getBoundingClientRect().top < innerHeight * 0.4);
+            const nama = aktif?.dataset.bagian ?? defaultLabel;
+            if (kini.textContent !== nama) kini.textContent = nama;
+          }
+        };
+
+        addEventListener('scroll', ikuti, { passive: true });
+        ikuti();
       }
     </script>
   </body>
@@ -273,33 +298,40 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
     font-size: 0.78rem;
   }
 
+  /* Dynamic Floating Island Header — fixed height prevents layout shift when expanding */
   .site-header {
     position: sticky;
-    top: 0;
+    top: 0.75rem;
     z-index: 40;
-    padding: 0.85rem 1.25rem;
+    height: 3.75rem;
+    margin-top: 0.75rem;
     pointer-events: none;
   }
 
-  .nav-island {
+  .pulau {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 1.5rem;
-    width: min(100%, var(--container));
+    gap: 0 0.5rem;
+    width: calc(100% - 1.5rem);
+    max-width: 58rem;
     margin-inline: auto;
-    padding: 0.55rem 0.65rem 0.55rem 1.1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: rgb(255 255 255 / 0.92);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 6px 24px rgb(7 25 51 / 0.06);
+    padding: 0.45rem 0.5rem 0.45rem 0.9rem;
+    border: 1px solid rgb(7 25 51 / 0.12);
+    border-radius: 1.875rem;
+    background: rgb(255 255 255 / 0.78);
+    backdrop-filter: blur(14px) saturate(1.6);
+    box-shadow: 0 8px 28px rgb(7 25 51 / 0.12);
     pointer-events: auto;
+    transition: max-width 0.5s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.25s ease;
+  }
+
+  .pulau.ringkas {
+    max-width: 28rem;
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .nav-island {
+    .pulau {
       background: #ffffff;
     }
   }
@@ -307,45 +339,67 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.55rem;
     color: var(--ink);
     text-decoration: none;
     white-space: nowrap;
   }
 
   .brand img {
-    width: 32px;
+    width: 34px;
     height: auto;
   }
 
-  .brand-name {
-    font-size: 1.0625rem;
+  .brand .nama {
+    font-size: 1rem;
     font-weight: 750;
     letter-spacing: -0.025em;
   }
 
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
+  .pulau .brand {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.75rem;
+  }
+
+  .kini {
+    display: none;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .ringkas:not(.terbuka) .kini:not(:empty) {
+    display: inline;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ringkas:not(.terbuka) .nama:has(+ .kini:not(:empty)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .nav-links a {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     min-height: 2.5rem;
-    padding: 0.35rem 0.8rem;
-    border-radius: var(--radius-md);
-    color: var(--ink-muted);
-    font-size: 0.9375rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 1.25rem;
+    color: var(--ink);
+    font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
     transition: color 0.15s ease, background-color 0.15s ease;
   }
 
   .nav-links a:hover {
-    color: var(--ink);
-    background: var(--surface);
+    color: var(--accent);
+    background: rgb(15 92 192 / 0.08);
   }
 
   .nav-links a[aria-current='page'] {
@@ -353,62 +407,97 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
     background: var(--accent-soft);
   }
 
-  .nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .nav-cta {
-    min-height: 2.5rem;
-    padding: 0.45rem 1rem;
+  .pulau .nav-cta {
+    min-height: 2.75rem;
+    padding: 0.4rem 1.05rem;
+    border-radius: 1.375rem;
     font-size: 0.875rem;
+    white-space: nowrap;
   }
 
-  .menu-toggle {
-    display: none;
+  .buka {
+    display: grid;
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: #ffffff;
+    border: 0;
+    border-radius: 50%;
+    background: none;
     color: var(--ink);
   }
 
-  .menu-toggle:hover {
-    background: var(--surface);
+  .buka:hover,
+  .buka:active {
+    background: rgb(7 25 51 / 0.08);
   }
 
-  @media (max-width: 56rem) {
-    .menu-toggle {
-      display: grid;
-    }
-
+  @media (max-width: 55.99rem) {
     .nav-links {
-      order: 3;
+      order: 1;
       width: 100%;
-      display: none;
-      flex-direction: column;
-      align-items: stretch;
-      padding: 0.5rem 0 0.35rem;
-      border-top: 1px solid var(--border);
+      height: 0;
+      overflow: clip;
+      visibility: hidden;
+      transition: height 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), visibility 0.35s;
     }
 
-    .nav-island.is-open .nav-links {
-      display: flex;
+    .pulau.terbuka {
+      max-width: 58rem;
+      background: rgb(255 255 255 / 0.95);
+    }
+
+    .pulau.terbuka .nav-links {
+      height: auto;
+      visibility: visible;
+      padding: 0.5rem 0 0.35rem;
     }
 
     .nav-links a {
-      min-height: 2.85rem;
-      padding-inline: 0.6rem;
+      min-height: 3rem;
+      padding-inline: 0.65rem;
+      border-radius: var(--radius-md);
+      font-size: 1rem;
     }
   }
 
-  @media (max-width: 28rem) {
-    .nav-cta {
+  @media (min-width: 56rem) {
+    .pulau.terbuka {
+      max-width: 58rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-right: 0.5rem;
+      transition: opacity 0.3s 0.1s;
+    }
+
+    @starting-style {
+      .nav-links {
+        opacity: 0;
+      }
+    }
+
+    .ringkas:not(.terbuka) .nav-links,
+    .pulau:not(.ringkas) .buka,
+    .terbuka .buka {
       display: none;
+    }
+  }
+
+  @media (max-width: 27.99rem) {
+    .pulau .nama {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .pulau .kini {
+      display: none !important;
     }
   }
 

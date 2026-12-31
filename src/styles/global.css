@@ -356,6 +356,9 @@ select {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
   .btn:active {
     transform: translateY(1px);
   }

@@ -1,0 +1,165 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import ProjectInquiryForm from '../components/sections/ProjectInquiryForm.astro';
+import { draf, kontak, studio } from '../lib/situs';
+import { pesanAwal, tautanWa } from '../lib/whatsapp';
+
+const waLink = tautanWa(pesanAwal.umum);
+---
+
+<Base
+  judul={`Kontak & Diskusi Proyek | ${studio.nama}`}
+  deskripsi="Hubungi Aqetra Dev untuk mendiskusikan kebutuhan sistem web, ERP custom, atau integrasi sistem di bisnis Anda."
+>
+  <PageHeader
+    eyebrow="Kontak"
+    judul="Ceritakan kebutuhan sistem di bisnis Anda"
+    deskripsi="Isi ringkasan kebutuhan di bawah ini agar diskusi awal lebih terarah. Pesan disusun langsung di browser Anda tanpa disimpan di server."
+  />
+
+  <section class="section">
+    <div class="container contact-grid">
+      <aside class="contact-info" aria-label="Informasi kontak langsung">
+        <h2>Saluran Komunikasi</h2>
+        <p class="info-intro">
+          Anda dapat mengisi form di samping atau menghubungi kami langsung melalui saluran resmi berikut.
+        </p>
+
+        <dl class="channel-list">
+          <div>
+            <dt>Email</dt>
+            <dd>
+              <a href={`mailto:${kontak.email}`}>{kontak.email}</a>
+            </dd>
+          </div>
+
+          {
+            waLink ? (
+              <div>
+                <dt>WhatsApp</dt>
+                <dd>
+                  <a href={waLink} target="_blank" rel="noopener">
+                    +{kontak.whatsapp}
+                  </a>
+                </dd>
+              </div>
+            ) : (
+              draf && (
+                <div>
+                  <dt>WhatsApp</dt>
+                  <dd class="draft-placeholder">Belum dikonfigurasi (atur di src/lib/situs.ts)</dd>
+                </div>
+              )
+            )
+          }
+
+          {
+            kontak.cal && (
+              <div>
+                <dt>Jadwal Pertemuan</dt>
+                <dd>
+                  <a href={kontak.cal} target="_blank" rel="noopener">
+                    Jadwalkan sesi melalui Cal.com &rarr;
+                  </a>
+                </dd>
+              </div>
+            )
+          }
+
+          <div>
+            <dt>Lokasi</dt>
+            <dd>{studio.lokasi}</dd>
+          </div>
+        </dl>
+
+        <div class="expect-box">
+          <h3>Alur setelah Anda menghubungi kami</h3>
+          <ol>
+            <li>Kami meninjau ringkasan kebutuhan yang Anda kirimkan.</li>
+            <li>Kami menjadwalkan diskusi singkat untuk memetakan alur kerja dan prioritas sistem.</li>
+            <li>Kami menyusun rekomendasi pendekatan, cakupan bertahap, serta estimasi kerja tertulis.</li>
+          </ol>
+        </div>
+      </aside>
+
+      <div class="contact-form-wrap">
+        <ProjectInquiryForm />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact-grid {
+    display: grid;
+    gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 58rem) {
+    .contact-grid {
+      grid-template-columns: 22rem 1fr;
+    }
+  }
+
+  .contact-info h2 {
+    font-size: 1.375rem;
+  }
+
+  .info-intro {
+    margin-top: 0.65rem;
+    font-size: 0.96875rem;
+  }
+
+  .channel-list {
+    display: grid;
+    gap: 1.1rem;
+    margin-top: 1.75rem;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--border);
+  }
+
+  .channel-list dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+
+  .channel-list dd {
+    margin-top: 0.25rem;
+    font-size: 0.96875rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .draft-placeholder {
+    font-weight: 450;
+    color: var(--ink-subtle);
+    font-size: 0.875rem;
+  }
+
+  .expect-box {
+    margin-top: 1.75rem;
+    padding: 1.35rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .expect-box h3 {
+    font-size: 0.9375rem;
+  }
+
+  .expect-box ol {
+    margin-top: 0.85rem;
+    padding-left: 1.15rem;
+    list-style: decimal;
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+</style>

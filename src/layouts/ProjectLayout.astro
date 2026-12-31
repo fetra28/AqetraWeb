@@ -1,0 +1,572 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Base from './Base.astro';
+import CollaborationCta from '../components/sections/CollaborationCta.astro';
+import { displayClientName, statusClassName, statusLabel, TECH_GROUPS, type TechGroup } from '../lib/projects';
+import { studio } from '../lib/situs';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  nextProject?: CollectionEntry<'projects'> | null;
+}
+
+const { project, nextProject = null } = Astro.props;
+const d = project.data;
+const clientName = displayClientName(d);
+
+const groupedTech = TECH_GROUPS.map((group: TechGroup) => ({
+  group,
+  items: d.technologies.filter((t) => t.group === group).map((t) => t.name),
+})).filter((g) => g.items.length > 0);
+
+const breadcrumbItems = [
+  { name: 'Beranda', path: '/' },
+  { name: 'Proyek', path: '/proyek' },
+  { name: d.title, path: `/proyek/${d.slug}` },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: breadcrumbItems.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.name,
+    ...(Astro.site ? { item: new URL(item.path, Astro.site).toString() } : {}),
+  })),
+};
+
+const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
+  public: 'Publik (dengan izin klien)',
+  anonymous: 'Anonim (nama klien dijaga)',
+  internal: 'Produk / Inisiatif Internal',
+};
+---
+
+<Base
+  judul={`${d.title} — Studi Kasus | ${studio.nama}`}
+  deskripsi={d.summary}
+  structuredData={breadcrumbSchema}
+>
+  <article class="case-study">
+    <header class="case-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            {
+              breadcrumbItems.map((item, idx) => (
+                <li>
+                  {idx < breadcrumbItems.length - 1 ? (
+                    <a href={item.path}>{item.name}</a>
+                  ) : (
+                    <span aria-current="page">{item.name}</span>
+                  )}
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+
+        <div class="case-meta-top">
+          <span class="eyebrow">{d.category}</span>
+          <span class={`status-tag ${statusClassName(d.status)}`}>{statusLabel(d.status)}</span>
+        </div>
+
+        <h1>{d.title}</h1>
+        <p class="lead">{d.summary}</p>
+
+        {
+          d.confidentiality !== 'public' && (
+            <p class="confidentiality-note">
+              {d.confidentiality === 'restricted'
+                ? 'Sebagian detail teknis, data operasional, dan identitas klien disamarkan sesuai perjanjian kerahasiaan.'
+                : 'Tampilan dan data pada studi kasus ini menggunakan data demonstrasi yang telah disanitasi.'}
+            </p>
+          )
+        }
+      </div>
+    </header>
+
+    {
+      d.coverImage && (
+        <div class="container case-cover">
+          <figure>
+            <Image
+              src={d.coverImage}
+              alt={d.coverAlt || `Tampilan utama ${d.title}`}
+              widths={[720, 1200]}
+              sizes="(max-width: 768px) 100vw, 1160px"
+              loading="eager"
+            />
+          </figure>
+        </div>
+      )
+    }
+
+    <section class="section">
+      <div class="container case-grid">
+        <aside class="overview-panel" aria-label="Ringkasan proyek">
+          <h2>Project Overview</h2>
+          <dl class="overview-list">
+            <div>
+              <dt>Klien</dt>
+              <dd>{clientName}</dd>
+            </div>
+            <div>
+              <dt>Industri</dt>
+              <dd>{d.industry}</dd>
+            </div>
+            <div>
+              <dt>Kategori</dt>
+              <dd>{d.category}</dd>
+            </div>
+            <div>
+              <dt>Periode</dt>
+              <dd>{d.year}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>
+                <span class={`status-tag ${statusClassName(d.status)}`}>{statusLabel(d.status)}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Keterbukaan Klien</dt>
+              <dd>{disclosureLabel[d.clientDisclosure]}</dd>
+            </div>
+            <div>
+              <dt>Tanggung Jawab Tim</dt>
+              <dd>
+                <ul class="resp-list">
+                  {d.responsibilities.map((r) => <li>{r}</li>)}
+                </ul>
+              </dd>
+            </div>
+          </dl>
+
+          {
+            d.links && d.links.length > 0 && (
+              <div class="project-links">
+                <h3>Tautan Terkait</h3>
+                <ul>
+                  {d.links.map((link) => (
+                    <li>
+                      <a href={link.url} target="_blank" rel="noopener">
+                        {link.label} &rarr;
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+        </aside>
+
+        <div class="case-body">
+          <section class="case-block">
+            <span class="block-label">01 — Background</span>
+            <div class="prose">
+              <slot />
+            </div>
+          </section>
+
+          <section class="case-block">
+            <span class="block-label">02 — The Challenge</span>
+            <h2>Permasalahan Operasional</h2>
+            <p>{d.challenge}</p>
+          </section>
+
+          <section class="case-block">
+            <span class="block-label">03 — Our Approach</span>
+            <h2>Pendekatan Analisis &amp; Perancangan</h2>
+            <p>{d.approach}</p>
+          </section>
+
+          <section class="case-block">
+            <span class="block-label">04 — The Solution</span>
+            <h2>Solusi yang Dikembangkan</h2>
+            <p>{d.solution}</p>
+          </section>
+
+          {
+            d.architectureSummary && (
+              <section class="case-block">
+                <span class="block-label">05 — System Architecture</span>
+                <h2>Gambaran Arsitektur Sistem</h2>
+                <p>{d.architectureSummary}</p>
+              </section>
+            )
+          }
+
+          {
+            d.gallery && d.gallery.length > 0 && (
+              <section class="case-block">
+                <span class="block-label">Project Gallery</span>
+                <h2>Antarmuka &amp; Alur Sistem</h2>
+                <div class="gallery-grid">
+                  {d.gallery.map((item) => (
+                    <figure class="gallery-item">
+                      <Image
+                        src={item.image}
+                        alt={item.alt}
+                        widths={[600, 1000]}
+                        sizes="(max-width: 768px) 100vw, 760px"
+                        loading="lazy"
+                      />
+                      {item.caption && <figcaption>{item.caption}</figcaption>}
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+
+          {
+            groupedTech.length > 0 && (
+              <section class="case-block">
+                <span class="block-label">Technology Stack</span>
+                <h2>Teknologi yang Digunakan</h2>
+                <div class="tech-groups">
+                  {groupedTech.map((g) => (
+                    <div class="tech-group">
+                      <h3>{g.group}</h3>
+                      <ul>
+                        {g.items.map((item) => (
+                          <li>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+
+          <section class="case-block">
+            <span class="block-label">Results &amp; Impact</span>
+            <h2>Hasil Implementasi</h2>
+            <ul class="outcomes-list">
+              {d.outcomes.map((item) => <li>{item}</li>)}
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    {
+      nextProject && (
+        <section class="section-surface next-project">
+          <div class="container next-inner">
+            <div>
+              <span class="eyebrow">Proyek Berikutnya</span>
+              <h2>
+                <a href={`/proyek/${nextProject.data.slug}`}>{nextProject.data.title}</a>
+              </h2>
+              <p>{nextProject.data.summary}</p>
+            </div>
+            <a class="btn btn-outline" href={`/proyek/${nextProject.data.slug}`}>
+              Baca Studi Kasus &rarr;
+            </a>
+          </div>
+        </section>
+      )
+    }
+  </article>
+
+  <CollaborationCta />
+</Base>
+
+<style>
+  .case-hero {
+    padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--ink-subtle);
+    margin-bottom: 1.5rem;
+  }
+
+  .breadcrumb li + li::before {
+    content: '/';
+    margin-right: 0.4rem;
+    color: var(--border-strong);
+  }
+
+  .breadcrumb a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .case-meta-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .confidentiality-note {
+    margin-top: 1.5rem;
+    padding: 0.85rem 1.1rem;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    max-width: 44rem;
+  }
+
+  .case-cover {
+    margin-top: 2.5rem;
+  }
+
+  .case-cover figure {
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .case-cover img {
+    width: 100%;
+    height: auto;
+  }
+
+  .case-grid {
+    display: grid;
+    gap: 3rem 4rem;
+    align-items: start;
+  }
+
+  @media (min-width: 60rem) {
+    .case-grid {
+      grid-template-columns: 20rem 1fr;
+    }
+
+    .overview-panel {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .overview-panel {
+    padding: 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .overview-panel h2 {
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .overview-list {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .overview-list dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-subtle);
+  }
+
+  .overview-list dd {
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    color: var(--ink);
+  }
+
+  .resp-list {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .resp-list li {
+    position: relative;
+    padding-left: 0.85rem;
+    font-weight: 500;
+  }
+
+  .resp-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .project-links {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .project-links h3 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-subtle);
+    margin-bottom: 0.65rem;
+  }
+
+  .project-links ul {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .case-body {
+    display: grid;
+    gap: 3rem;
+    min-width: 0;
+  }
+
+  .case-block {
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .case-block:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .block-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.65rem;
+  }
+
+  .case-block h2 {
+    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+    margin-bottom: 1rem;
+  }
+
+  .gallery-grid {
+    display: grid;
+    gap: 1.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .gallery-item {
+    margin: 0;
+  }
+
+  .gallery-item img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .gallery-item figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.875rem;
+    color: var(--ink-subtle);
+  }
+
+  .tech-groups {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    margin-top: 1.25rem;
+  }
+
+  .tech-group {
+    padding: 1.15rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .tech-group h3 {
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-subtle);
+    margin-bottom: 0.65rem;
+  }
+
+  .tech-group ul {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    color: var(--ink);
+  }
+
+  .outcomes-list {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .outcomes-list li {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .next-project {
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .next-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 2.5rem;
+  }
+
+  .next-inner > div {
+    max-width: 40rem;
+  }
+
+  .next-inner h2 {
+    margin-top: 0.6rem;
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
+  }
+
+  .next-inner h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .next-inner h2 a:hover {
+    color: var(--accent);
+  }
+
+  .next-inner p {
+    margin-top: 0.65rem;
+  }
+</style>

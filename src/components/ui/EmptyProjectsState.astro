@@ -1,0 +1,82 @@
+---
+import { draf } from '../../lib/situs';
+
+interface Props {
+  konteks?: 'beranda' | 'katalog';
+}
+
+const { konteks = 'katalog' } = Astro.props;
+---
+
+<div class="empty-portfolio">
+  <div class="empty-copy">
+    <span class="eyebrow">Kurasi Studi Kasus</span>
+    <h3>Arsip proyek publik sedang dalam tahap verifikasi dan sanitasi</h3>
+    <p>
+      Sebagian besar sistem yang kami bangun menangani data operasional internal klien. Studi kasus hanya dipublikasikan
+      setelah izin keterbukaan klien terkonfirmasi dan tampilan antarmuka disanitasi dengan data demonstrasi.
+    </p>
+    <div class="empty-actions">
+      <a class="btn btn-primary" href="/kontak">Minta Paparan Kapabilitas</a>
+      {konteks === 'beranda' && (
+        <a class="btn btn-outline" href="/keahlian">Lihat Kompetensi Kami</a>
+      )}
+    </div>
+  </div>
+
+  {
+    draf && (
+      <div class="owner-hint" aria-label="Panduan pengelola">
+        <strong>Catatan Mode Draf:</strong> Tambahkan studi kasus terverifikasi di{' '}
+        <code>src/content/projects/</code> menggunakan template <code>_template.md</code> dan ubah{' '}
+        <code>published: true</code> agar proyek tampil otomatis di halaman ini.
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .empty-portfolio {
+    padding: clamp(2rem, 4.5vw, 3.25rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .empty-copy {
+    max-width: 44rem;
+  }
+
+  .empty-copy h3 {
+    margin-top: 0.75rem;
+    font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  }
+
+  .empty-copy p {
+    margin-top: 0.85rem;
+  }
+
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .owner-hint {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+    color: var(--ink-subtle);
+  }
+
+  .owner-hint code {
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-strong);
+    color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+  }
+</style>

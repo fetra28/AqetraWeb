@@ -1,34 +1,69 @@
 ---
 import Base from '../layouts/Base.astro';
-import { kontak } from '../lib/situs';
+import PageHeader from '../components/ui/PageHeader.astro';
+import { kontak, studio } from '../lib/situs';
 ---
 
-<Base judul="Kebijakan privasi | Aqetra Dev" deskripsi="Cara Aqetra Dev menangani data yang Anda kirim lewat WhatsApp.">
-  <article class="wadah bagian">
-    <h1>Kebijakan privasi</h1>
-    <p>Halaman ini menjelaskan data yang kami terima saat Anda menghubungi Aqetra Dev lewat situs ini.</p>
+<Base
+  judul={`Kebijakan Privasi | ${studio.nama}`}
+  deskripsi="Penjelasan mengenai bagaimana Aqetra Dev menangani data yang Anda kirimkan melalui form diskusi proyek, WhatsApp, email, maupun Cal.com."
+>
+  <PageHeader
+    eyebrow="Legal & Privasi"
+    judul="Kebijakan Privasi"
+    deskripsi="Halaman ini menjelaskan bagaimana data yang Anda kirimkan saat menghubungi Aqetra Dev diproses dan dilindungi."
+  />
 
-    <h2>Isian form</h2>
-    <p>Nama, nama usaha, pilihan layanan, dan kebutuhan yang Anda tulis disusun menjadi pesan di browser Anda, lalu dibuka di WhatsApp. Situs ini tidak menyimpan isian tersebut. Kami baru menerimanya setelah Anda menekan kirim di WhatsApp.</p>
+  <section class="section">
+    <article class="container-narrow prose">
+      <h2>1. Pengisian Form Diskusi Proyek</h2>
+      <p>
+        Informasi yang Anda masukkan pada halaman Kontak — meliputi nama, perusahaan atau organisasi, kontak, jenis
+        proyek, kebutuhan bisnis, serta estimasi anggaran atau waktu (bila diisi) — diproses sepenuhnya di browser Anda
+        untuk menyusun ringkasan pesan.
+      </p>
+      <p>
+        Situs ini bersifat statis dan <strong>tidak menyimpan</strong> isian form ke dalam basis data atau server
+        pihak kami. Kami baru menerima pesan tersebut setelah Anda mengirimkannya secara sadar melalui WhatsApp atau
+        aplikasi email Anda.
+      </p>
 
-    <h2>Data yang kami terima lewat WhatsApp</h2>
-    <p>Kami menerima nomor WhatsApp, nama profil, dan isi percakapan Anda. Data ini kami pakai untuk membalas pesan, memahami kebutuhan, dan menyiapkan penawaran.</p>
-    <p>WhatsApp dijalankan oleh pihak lain dan memiliki kebijakan privasinya sendiri.</p>
+      <h2>2. Data yang Diterima Melalui WhatsApp dan Email</h2>
+      <p>
+        Saat Anda menghubungi kami melalui WhatsApp atau email, kami menerima identitas kontak (nomor WhatsApp atau
+        alamat email), nama, serta isi pesan yang Anda kirimkan. Informasi tersebut hanya digunakan untuk menanggapi
+        pertanyaan, menganalisis kebutuhan proyek, dan menyiapkan proposal kerja.
+      </p>
+      <p>
+        Layanan WhatsApp dan penyedia email dioperasikan oleh pihak ketiga dan tunduk pada kebijakan privasi
+        masing-masing penyedia.
+      </p>
 
-    <h2>Jadwal konsultasi lewat Cal.com</h2>
-    <p>Tombol Jadwalkan konsultasi membuka halaman Cal.com. Nama, email, waktu, dan keterangan yang Anda isi di sana diproses oleh Cal.com, lalu diteruskan kepada kami untuk mengatur pertemuan. Cal.com memiliki kebijakan privasinya sendiri.</p>
+      <h2>3. Penjadwalan Pertemuan Melalui Cal.com</h2>
+      <p>
+        Apabila tautan penjadwalan Cal.com aktif dan Anda memilih menggunakannya, data seperti nama, email, jadwal yang
+        dipilih, dan catatan pertemuan diproses oleh Cal.com lalu diteruskan kepada kami untuk keperluan koordinasi
+        pertemuan. Cal.com memiliki kebijakan privasinya sendiri.
+      </p>
 
-    <h2>Cookie dan pelacakan</h2>
-    <p>Situs ini tidak memasang cookie atau alat analitik.</p>
+      <h2>4. Kerahasiaan Informasi Proyek Klien</h2>
+      <p>
+        Seluruh studi kasus yang ditampilkan pada situs ini telah melalui sanitasi data operasional. Kami tidak
+        menampilkan data transaksi asli, informasi keuangan klien, kredensial sistem, atau identitas perusahaan tanpa
+        persetujuan tertulis dari pemilik data.
+      </p>
 
-    <h2>Hak Anda</h2>
-    <p>Anda bisa meminta salinan, perbaikan, atau penghapusan data Anda, sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi. Kirim permintaan ke {kontak.email ? <a href={`mailto:${kontak.email}`}>{kontak.email}</a> : '[ISI: email]'}.</p>
-  </article>
+      <h2>5. Cookie dan Pelacakan</h2>
+      <p>
+        Situs ini tidak memasang cookie pelacakan, piksel iklan, maupun skrip analitik pihak ketiga.
+      </p>
+
+      <h2>6. Hak Anda Atas Data Pribadi</h2>
+      <p>
+        Sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi, Anda berhak meminta akses,
+        perbaikan, atau penghapusan atas data pribadi yang pernah Anda kirimkan kepada kami. Permintaan dapat dikirim
+        melalui email ke <a href={`mailto:${kontak.email}`}>{kontak.email}</a>.
+      </p>
+    </article>
+  </section>
 </Base>
-
-<style>
-  article { max-width: 44rem; }
-  h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 1.25rem; }
-  h2 { font-size: 1.375rem; margin: 2.25rem 0 0.6rem; }
-  p + p { margin-top: 0.75rem; }
-</style>

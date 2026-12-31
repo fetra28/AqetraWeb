@@ -1,0 +1,372 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { statusClassName, statusLabel } from '../../lib/projects';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+const leadProject = projects[0];
+const secondaryProjects = projects.slice(1, 3);
+---
+
+{
+  leadProject ? (
+    <div class="hero-showcase" aria-label="Pratinjau proyek unggulan">
+      <a class="showcase-primary" href={`/proyek/${leadProject.data.slug}`}>
+        <div class="showcase-bar">
+          <span class="bar-cat">{leadProject.data.category}</span>
+          <span class={`status-tag ${statusClassName(leadProject.data.status)}`}>
+            {statusLabel(leadProject.data.status)}
+          </span>
+        </div>
+        {leadProject.data.coverImage ? (
+          <div class="showcase-img">
+            <Image
+              src={leadProject.data.coverImage}
+              alt={leadProject.data.coverAlt || `Tampilan ${leadProject.data.title}`}
+              widths={[640, 1080]}
+              sizes="(max-width: 960px) 100vw, 48vw"
+              loading="eager"
+            />
+          </div>
+        ) : (
+          <div class="showcase-fallback">
+            <span>{leadProject.data.industry}</span>
+            <strong>{leadProject.data.title}</strong>
+          </div>
+        )}
+        <div class="showcase-foot">
+          <strong>{leadProject.data.title}</strong>
+          <span>{leadProject.data.year} &rarr;</span>
+        </div>
+      </a>
+
+      {secondaryProjects.length > 0 && (
+        <div class="showcase-strip">
+          {secondaryProjects.map((item) => (
+            <a class="strip-item" href={`/proyek/${item.data.slug}`}>
+              <span class="strip-cat">{item.data.category}</span>
+              <strong>{item.data.title}</strong>
+              <span class="strip-year">{item.data.year}</span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  ) : (
+    <figure class="hero-architecture" aria-label="Gambaran ruang lingkup sistem yang dikembangkan Aqetra Dev">
+      <div class="arch-window">
+        <div class="arch-chrome">
+          <div class="chrome-dots" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <span class="chrome-title">Sistem Operasional Terintegrasi — Aqetra Dev</span>
+        </div>
+
+        <div class="arch-body">
+          <div class="arch-layer">
+            <span class="layer-code">01 / APPLICATION LAYER</span>
+            <div class="layer-nodes">
+              <div class="node">
+                <strong>Portal Web &amp; Klien</strong>
+                <span>Akses cabang, mitra, dan pelanggan</span>
+              </div>
+              <div class="node">
+                <strong>Dashboard Manajemen</strong>
+                <span>Pemantauan operasional &amp; pelaporan</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-connector" aria-hidden="true">
+            <span></span>
+          </div>
+
+          <div class="arch-layer is-core">
+            <span class="layer-code">02 / CORE BUSINESS ENGINE</span>
+            <div class="layer-nodes">
+              <div class="node">
+                <strong>ERP &amp; Alur Kerja Custom</strong>
+                <span>Persediaan, pengadaan, produksi, dan persetujuan</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-connector" aria-hidden="true">
+            <span></span>
+          </div>
+
+          <div class="arch-layer">
+            <span class="layer-code">03 / DATA &amp; INTEGRATION LAYER</span>
+            <div class="layer-nodes">
+              <div class="node">
+                <strong>Basis Data Terstruktur</strong>
+                <span>Audit trail &amp; konsistensi data</span>
+              </div>
+              <div class="node">
+                <strong>Integrasi Antar Aplikasi</strong>
+                <span>Akuntansi, pembayaran, dan layanan eksternal</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption>
+        Gambaran arsitektur berlapis yang kami terapkan saat merancang sistem web, ERP custom, dan integrasi bisnis.
+      </figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .hero-showcase {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .showcase-primary {
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg);
+    text-decoration: none;
+    box-shadow: 0 12px 32px rgb(7 25 51 / 0.06);
+    transition: border-color 0.16s ease;
+  }
+
+  .showcase-primary:hover {
+    border-color: var(--accent);
+  }
+
+  .showcase-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1.15rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .bar-cat {
+    font-size: 0.8125rem;
+    font-weight: 650;
+    color: var(--ink-muted);
+  }
+
+  .showcase-img {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .showcase-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .showcase-fallback {
+    display: grid;
+    gap: 0.5rem;
+    padding: 2.5rem 1.5rem;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .showcase-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.15rem;
+    border-top: 1px solid var(--border);
+    color: var(--ink);
+  }
+
+  .showcase-foot strong {
+    font-size: 1rem;
+  }
+
+  .showcase-foot span {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .showcase-strip {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+
+  .strip-item {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    text-decoration: none;
+    color: var(--ink);
+    transition: border-color 0.15s ease;
+  }
+
+  .strip-item:hover {
+    border-color: var(--accent);
+  }
+
+  .strip-cat,
+  .strip-year {
+    font-size: 0.75rem;
+    color: var(--ink-subtle);
+  }
+
+  .strip-item strong {
+    font-size: 0.9375rem;
+  }
+
+  /* Architectural blueprint fallback when no published projects exist yet */
+  .hero-architecture {
+    margin: 0;
+  }
+
+  .arch-window {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg);
+    box-shadow: 0 14px 36px rgb(7 25 51 / 0.06);
+  }
+
+  .arch-chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.8rem 1.1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .chrome-dots {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .chrome-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+
+  .chrome-title {
+    font-size: 0.78rem;
+    font-weight: 650;
+    color: var(--ink-subtle);
+    letter-spacing: 0.01em;
+  }
+
+  .arch-body {
+    padding: 1.25rem;
+    display: grid;
+    gap: 0.5rem;
+    background: var(--bg);
+  }
+
+  .arch-layer {
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .arch-layer.is-core {
+    border-color: var(--accent);
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  .layer-code {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 0.65rem;
+  }
+
+  .arch-layer.is-core .layer-code {
+    color: #82b4f8;
+  }
+
+  .layer-nodes {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  @media (min-width: 34rem) {
+    .layer-nodes:has(> :nth-child(2)) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .node {
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+  }
+
+  .arch-layer.is-core .node {
+    border-color: rgb(255 255 255 / 0.16);
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  .node strong {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--ink);
+  }
+
+  .node span {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.78rem;
+    color: var(--ink-subtle);
+  }
+
+  .arch-layer.is-core .node strong {
+    color: #ffffff;
+  }
+
+  .arch-layer.is-core .node span {
+    color: #c5d4e6;
+  }
+
+  .arch-connector {
+    display: flex;
+    justify-content: center;
+    height: 0.85rem;
+  }
+
+  .arch-connector span {
+    width: 1.5px;
+    height: 100%;
+    background: var(--border-strong);
+  }
+
+  .hero-architecture figcaption {
+    margin-top: 0.85rem;
+    font-size: 0.84rem;
+    color: var(--ink-subtle);
+  }
+</style>

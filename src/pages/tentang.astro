@@ -1,0 +1,328 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import CollaborationCta from '../components/sections/CollaborationCta.astro';
+import { anggotaTim, draf, prinsipRekayasa, studio } from '../lib/situs';
+
+const kompetensiTim = [
+  {
+    area: 'Business & System Analysis',
+    peran: 'Memetakan alur kerja operasional, mengidentifikasi celah proses, dan menyusun spesifikasi fungsional yang disepakati bersama.',
+  },
+  {
+    area: 'Software Architecture & Engineering',
+    peran: 'Merancang skema basis data, arsitektur aplikasi, dan integrasi sistem agar mudah dipelihara dan dikembangkan bertahap.',
+  },
+  {
+    area: 'Interface & Operational UX',
+    peran: 'Menyusun antarmuka kerja yang jernih dan efisien bagi operator harian, manajer, maupun pihak eksternal perusahaan.',
+  },
+  {
+    area: 'Quality Assurance & Handover',
+    peran: 'Menguji alur kerja nyata, menyusun dokumentasi sistem, dan mendampingi tim pengguna pada tahap transisi operasional.',
+  },
+];
+---
+
+<Base
+  judul={`Tentang Kami | ${studio.nama}`}
+  deskripsi="Mengenal Aqetra Dev, filosofi kerja, prinsip rekayasa perangkat lunak, serta pendekatan kolaborasi tim pengembangan kami di Banjarmasin."
+>
+  <PageHeader
+    eyebrow="Tentang Kami"
+    judul="Tim rekayasa perangkat lunak yang berfokus pada kejelasan sistem operasional"
+    deskripsi={studio.posisi}
+  />
+
+  <section class="section">
+    <div class="container overview-grid">
+      <div>
+        <span class="eyebrow">Company Overview</span>
+        <h2>Dibangun dengan metode, bukan asumsi</h2>
+      </div>
+      <div class="overview-copy">
+        <p>
+          Berbasis di <strong>{studio.lokasi}</strong>, Aqetra Dev bekerja bersama perusahaan dan UMKM yang membutuhkan
+          sistem digital yang sesuai dengan proses bisnis mereka yang sebenarnya.
+        </p>
+        <p>
+          Banyak organisasi mengalami hambatan ketika operasional tumbuh melampaui kapasitas spreadsheet dan pencatatan
+          terpisah, sementara perangkat lunak siap pakai sering memaksa tim mengubah alur kerja yang sudah efektif.
+          Peran kami adalah menjembatani kebutuhan tersebut melalui analisis sistem dan pengembangan perangkat lunak
+          custom yang terukur.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-surface">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Engineering Principles</span>
+        <h2>Prinsip rekayasa yang memandu setiap proyek</h2>
+      </div>
+
+      <div class="principles-grid">
+        {
+          prinsipRekayasa.map((item, idx) => (
+            <article class="principle-card">
+              <span class="card-index" aria-hidden="true">0{idx + 1}</span>
+              <h3>{item.judul}</h3>
+              <p>{item.deskripsi}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Team Competencies</span>
+        <h2>Tanggung jawab lintas disiplin dalam tim</h2>
+        <p class="lead">
+          Setiap proyek ditangani secara kolaboratif melalui pembagian peran yang jelas — memastikan sisi bisnis,
+          desain antarmuka, dan arsitektur teknis berjalan selaras.
+        </p>
+      </div>
+
+      <div class="comp-grid">
+        {
+          kompetensiTim.map((item) => (
+            <div class="comp-item">
+              <h3>{item.area}</h3>
+              <p>{item.peran}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-surface">
+    <div class="container collab-grid">
+      <div>
+        <span class="eyebrow">Collaboration Approach</span>
+        <h2>Bagaimana kami berkolaborasi dengan klien</h2>
+      </div>
+      <ul class="collab-list">
+        <li>
+          <strong>Komunikasi langsung &amp; terdokumentasi:</strong> Setiap keputusan cakupan, perubahan kebutuhan, dan
+          hasil uji dicatat secara tertulis agar seluruh pihak memiliki rujukan yang sama.
+        </li>
+        <li>
+          <strong>Pengembangan bertahap yang dapat dicoba:</strong> Anda tidak perlu menunggu hingga akhir proyek untuk
+          melihat hasil; setiap modul diuji bersama menggunakan skenario kerja nyata.
+        </li>
+        <li>
+          <strong>Menjaga kerahasiaan data bisnis:</strong> Seluruh data operasional dan dokumen internal klien
+          diperlakukan sebagai informasi rahasia selama maupun setelah proyek berlangsung.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  {
+    anggotaTim.length > 0 ? (
+      <section class="section" id="tim">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">Team</span>
+            <h2>Anggota tim Aqetra Dev</h2>
+          </div>
+
+          <div class="team-grid">
+            {anggotaTim.map((member) => (
+              <article class="member-card">
+                {member.foto && <img src={member.foto} alt={`Foto ${member.nama}`} loading="lazy" />}
+                <h3>{member.nama}</h3>
+                <p class="member-role">{member.peran}</p>
+                {member.keahlian.length > 0 && (
+                  <ul class="member-skills">
+                    {member.keahlian.map((skill) => (
+                      <li>{skill}</li>
+                    ))}
+                  </ul>
+                )}
+                {member.tautan && member.tautan.length > 0 && (
+                  <div class="member-links">
+                    {member.tautan.map((link) => (
+                      <a href={link.url} target="_blank" rel="noopener">
+                        {link.label}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    ) : (
+      draf && (
+        <section class="section">
+          <div class="container">
+            <div class="draft-team-note">
+              <strong>Catatan Mode Draf (Profil Tim):</strong> Daftar anggota tim masih kosong di{' '}
+              <code>src/lib/situs.ts</code> (<code>anggotaTim</code>). Bagian ini otomatis disembunyikan pada mode
+              produksi hingga profil terverifikasi ditambahkan.
+            </div>
+          </div>
+        </section>
+      )
+    )
+  }
+
+  <CollaborationCta />
+</Base>
+
+<style>
+  .overview-grid,
+  .collab-grid {
+    display: grid;
+    gap: 2rem clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 56rem) {
+    .overview-grid,
+    .collab-grid {
+      grid-template-columns: 1fr 1.3fr;
+    }
+  }
+
+  .overview-grid h2,
+  .collab-grid h2 {
+    margin-top: 0.75rem;
+  }
+
+  .overview-copy {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .principles-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+
+  .principle-card {
+    padding: 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+  }
+
+  .card-index {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.65rem;
+  }
+
+  .principle-card p {
+    margin-top: 0.65rem;
+    font-size: 0.96875rem;
+  }
+
+  .comp-grid {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    border-top: 1.5px solid var(--ink);
+    padding-top: 2rem;
+  }
+
+  .comp-item p {
+    margin-top: 0.5rem;
+    font-size: 0.96875rem;
+  }
+
+  .collab-list {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .collab-list li {
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+  }
+
+  .collab-list strong {
+    color: var(--ink);
+  }
+
+  .team-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .member-card {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .member-card img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+  }
+
+  .member-role {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .member-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.85rem;
+    font-size: 0.8125rem;
+  }
+
+  .member-skills li {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--ink-muted);
+  }
+
+  .member-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .draft-team-note {
+    padding: 1.25rem 1.5rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font-size: 0.875rem;
+    color: var(--ink-subtle);
+  }
+
+  .draft-team-note code {
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-strong);
+    color: var(--ink);
+  }
+</style>

@@ -1,21 +1,33 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { susunPesan, tautanWa } from './whatsapp.ts';
+import { susunPesan, tautanMailto, tautanWa } from './whatsapp.ts';
 
-test('pesan utuh setelah di-encode, termasuk karakter khusus dan emoji', () => {
+test('pesan proyek utuh setelah di-encode, termasuk karakter khusus, emoji, dan field opsional', () => {
   const pesan = susunPesan({
     nama: ' Sari ',
-    usaha: 'Toko A & B',
-    layanan: 'ERP',
-    kebutuhan: 'Stok #1 naik 50%?\nBaris dua + emoji 📦',
+    perusahaan: 'PT Maju & Bersama',
+    kontakPengirim: 'sari@maju.co.id',
+    jenisProyek: 'ERP & Operational Systems',
+    kebutuhan: 'Stok #1 antar 2 gudang tidak sinkron?\nButuh integrasi akuntansi 📦',
+    anggaran: 'Menyesuaikan analisis',
+    targetWaktu: 'Q3 2026',
   });
-  const url = new URL(tautanWa(pesan, '628000'));
-  assert.equal(url.pathname, '/628000');
+
+  const url = new URL(tautanWa(pesan, '6281234567890'));
+  assert.equal(url.pathname, '/6281234567890');
   assert.equal(url.hash, '');
   assert.equal(url.searchParams.get('text'), pesan);
-  assert.match(pesan, /saya Sari dari Toko A & B\./);
+  assert.match(pesan, /saya Sari dari PT Maju & Bersama\./);
+  assert.match(pesan, /Perkiraan anggaran: Menyesuaikan analisis/);
+  assert.match(pesan, /Target waktu: Q3 2026/);
 });
 
-test('emoji yang terpotong tidak membuat tautan gagal', () => {
-  assert.doesNotThrow(() => tautanWa('📦'.slice(0, 1), '628000'));
+test('tautanWa mengembalikan string kosong jika nomor belum dikonfigurasi', () => {
+  assert.equal(tautanWa('Halo', ''), '');
+});
+
+test('emoji yang terpotong tidak membuat tautanWa atau tautanMailto gagal', () => {
+  const brokenEmoji = '📦'.slice(0, 1);
+  assert.doesNotThrow(() => tautanWa(brokenEmoji, '628000'));
+  assert.doesNotThrow(() => tautanMailto('Subjek', brokenEmoji, 'aqetradev@gmail.com'));
 });

@@ -1,0 +1,267 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import CollaborationCta from '../components/sections/CollaborationCta.astro';
+import { aggregateTechnologies, filterPublishedProjects, TECH_GROUPS } from '../lib/projects';
+import { keahlianUtama, prosesKerja, studio } from '../lib/situs';
+
+const publishedProjects = filterPublishedProjects(await getCollection('projects'));
+const techStack = aggregateTechnologies(publishedProjects);
+---
+
+<Base
+  judul={`Keahlian & Pendekatan Teknis | ${studio.nama}`}
+  deskripsi="Kompetensi Aqetra Dev dalam membangun custom business software, ERP custom, aplikasi web, integrasi sistem, dan arsitektur data."
+>
+  <PageHeader
+    eyebrow="Core Expertise"
+    judul="Kompetensi teknis yang disusun untuk menyelesaikan masalah operasional"
+    deskripsi="Kami menangani pengembangan sistem dari tahap pemetaan proses bisnis hingga pemeliharaan pascarilis, baik untuk kebutuhan bertahap UMKM maupun sistem lintas divisi perusahaan."
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Bidang Keahlian</span>
+        <h2>Enam area kompetensi utama</h2>
+      </div>
+
+      <ol class="expertise-detail-list">
+        {
+          keahlianUtama.map((item) => (
+            <li class="expertise-row">
+              <span class="row-code" aria-hidden="true">{item.kode}</span>
+              <div>
+                <h3>{item.judul}</h3>
+                <p class="row-summary">{item.ringkasan}</p>
+              </div>
+              <div class="row-benefit">
+                <span class="meta-label">Manfaat Bisnis</span>
+                <p>{item.manfaat}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-surface">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Skala Implementasi</span>
+        <h2>Pendekatan yang menyesuaikan kesiapan organisasi</h2>
+      </div>
+
+      <div class="scale-grid">
+        <article class="scale-card">
+          <h3>Untuk UMKM &amp; Bisnis Berkembang</h3>
+          <p>
+            Pengembangan dapat dimulai dari satu modul yang paling mendesak — seperti pencatatan stok, pesanan, atau
+            laporan penjualan — sehingga tim dapat beradaptasi tanpa mengganggu operasional harian. Modul lain dapat
+            ditambahkan kemudian di atas arsitektur yang sama.
+          </p>
+        </article>
+        <article class="scale-card">
+          <h3>Untuk Perusahaan &amp; Organisasi Multi-Divisi</h3>
+          <p>
+            Perancangan mencakup pemisahan hak akses, audit trail, alur persetujuan berjenjang, serta integrasi dengan
+            sistem akuntansi atau aplikasi eksternal yang sudah digunakan lintas cabang.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">How We Work</span>
+        <h2>Proses kerja &amp; luaran setiap tahap</h2>
+      </div>
+
+      <ol class="steps-grid">
+        {
+          prosesKerja.map((step) => (
+            <li class="step-card">
+              <span class="row-code" aria-hidden="true">{step.nomor}</span>
+              <h3>{step.tahap}</h3>
+              <p>{step.deskripsi}</p>
+              <p class="step-deliv">
+                <strong>Deliverable:</strong> {step.deliverable}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-surface">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Technology &amp; Engineering</span>
+        <h2>Kelompok teknologi yang kami kelola</h2>
+        <p class="lead">
+          Pemilihan teknologi selalu mengikuti kebutuhan proyek. Daftar berikut mencerminkan fondasi terverifikasi dan
+          proyek yang telah dipublikasikan.
+        </p>
+      </div>
+
+      <div class="tech-grid">
+        {
+          TECH_GROUPS.map((group) => (
+            <div class="tech-card">
+              <h3>{group}</h3>
+              {techStack[group].length > 0 ? (
+                <ul>
+                  {techStack[group].map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="tech-note">Ditentukan berdasarkan kebutuhan arsitektur setiap proyek.</p>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CollaborationCta />
+</Base>
+
+<style>
+  .expertise-detail-list {
+    border-top: 1.5px solid var(--ink);
+  }
+
+  .expertise-row {
+    display: grid;
+    gap: 1rem 2.5rem;
+    padding-block: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 56rem) {
+    .expertise-row {
+      grid-template-columns: 3.5rem 1.3fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .row-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .row-summary {
+    margin-top: 0.5rem;
+  }
+
+  .meta-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    margin-bottom: 0.3rem;
+  }
+
+  .row-benefit p {
+    color: var(--ink);
+    font-size: 0.9375rem;
+  }
+
+  .scale-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .scale-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .scale-card {
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+  }
+
+  .scale-card p {
+    margin-top: 0.85rem;
+  }
+
+  .steps-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+
+  .step-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .step-deliv {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+    color: var(--ink-subtle);
+  }
+
+  .step-deliv strong {
+    color: var(--ink);
+  }
+
+  .tech-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .tech-card {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+  }
+
+  .tech-card h3 {
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tech-card ul {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    color: var(--ink);
+  }
+
+  .tech-note {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--ink-subtle);
+  }
+</style>

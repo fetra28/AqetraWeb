@@ -1,0 +1,366 @@
+---
+import { kontak } from '../../lib/situs';
+
+const hasWhatsapp = Boolean(kontak.whatsapp);
+---
+
+<noscript>
+  <p class="noscript-note">
+    JavaScript tidak aktif. Silakan kirim kebutuhan proyek Anda langsung melalui email ke{' '}
+    <a href={`mailto:${kontak.email}`}>{kontak.email}</a>.
+  </p>
+</noscript>
+
+<form
+  id="project-inquiry-form"
+  class="inquiry-form"
+  novalidate
+  data-wa-number={kontak.whatsapp}
+  data-email={kontak.email}
+>
+  <div class="field-row">
+    <div class="field">
+      <label for="inq-nama">Nama lengkap <span aria-hidden="true">*</span></label>
+      <input
+        id="inq-nama"
+        name="nama"
+        type="text"
+        maxlength="100"
+        autocomplete="name"
+        required
+        aria-describedby="inq-nama-error"
+      />
+      <p class="field-error" id="inq-nama-error" data-msg="Tulis nama Anda."></p>
+    </div>
+
+    <div class="field">
+      <label for="inq-perusahaan">Perusahaan atau organisasi <span aria-hidden="true">*</span></label>
+      <input
+        id="inq-perusahaan"
+        name="perusahaan"
+        type="text"
+        maxlength="120"
+        autocomplete="organization"
+        required
+        aria-describedby="inq-perusahaan-error"
+      />
+      <p class="field-error" id="inq-perusahaan-error" data-msg="Tulis nama perusahaan atau organisasi Anda."></p>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="inq-kontak">Email atau nomor WhatsApp <span aria-hidden="true">*</span></label>
+      <input
+        id="inq-kontak"
+        name="kontakPengirim"
+        type="text"
+        maxlength="120"
+        autocomplete="email"
+        placeholder="nama@perusahaan.com atau 08xxxxxxxxxx"
+        required
+        aria-describedby="inq-kontak-error"
+      />
+      <p class="field-error" id="inq-kontak-error" data-msg="Tulis email atau nomor WhatsApp yang dapat dihubungi."></p>
+    </div>
+
+    <div class="field">
+      <label for="inq-jenis">Jenis proyek <span aria-hidden="true">*</span></label>
+      <select id="inq-jenis" name="jenisProyek" required aria-describedby="inq-jenis-error">
+        <option value="">Pilih jenis proyek</option>
+        <option>Custom Business Software</option>
+        <option>ERP &amp; Operational Systems</option>
+        <option>Web Application Development</option>
+        <option>System Integration &amp; Automation</option>
+        <option>Data Management &amp; Reporting</option>
+        <option>Konsultasi / Belum yakin</option>
+      </select>
+      <p class="field-error" id="inq-jenis-error" data-msg="Pilih jenis proyek yang paling sesuai."></p>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="inq-kebutuhan">Permasalahan atau kebutuhan bisnis <span aria-hidden="true">*</span></label>
+    <textarea
+      id="inq-kebutuhan"
+      name="kebutuhan"
+      rows="5"
+      maxlength="1500"
+      required
+      aria-describedby="inq-kebutuhan-help inq-kebutuhan-error"
+    ></textarea>
+    <p class="field-help" id="inq-kebutuhan-help">
+      Ceritakan proses operasional saat ini, kendala utama, atau sistem yang ingin dihubungkan (maks. 1.500 karakter).
+    </p>
+    <p class="field-error" id="inq-kebutuhan-error" data-msg="Jelaskan kebutuhan atau permasalahan bisnis secara singkat."></p>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="inq-anggaran">Perkiraan anggaran <span class="optional">(opsional)</span></label>
+      <input
+        id="inq-anggaran"
+        name="anggaran"
+        type="text"
+        maxlength="100"
+        placeholder="Misalnya: menyesuaikan hasil analisis"
+      />
+    </div>
+
+    <div class="field">
+      <label for="inq-waktu">Target waktu implementasi <span class="optional">(opsional)</span></label>
+      <input
+        id="inq-waktu"
+        name="targetWaktu"
+        type="text"
+        maxlength="100"
+        placeholder="Misalnya: Q3 atau bertahap 3 bulan"
+      />
+    </div>
+  </div>
+
+  <div class="form-footer">
+    <button class="btn btn-primary" type="submit">
+      {hasWhatsapp ? 'Susun & Lanjutkan ke WhatsApp' : 'Susun Ringkasan & Kirim via Email'}
+    </button>
+    <p class="form-privacy">
+      Data hanya disusun di browser Anda dan tidak disimpan di server situs ini. Baca{' '}
+      <a href="/kebijakan-privasi">Kebijakan Privasi</a>.
+    </p>
+  </div>
+
+  <div class="form-result" id="inq-result" role="status" hidden>
+    <p class="result-title" id="inq-result-title"></p>
+    <pre class="result-preview" id="inq-result-preview"></pre>
+    <div class="result-actions">
+      <a class="btn btn-primary" id="inq-primary-action" target="_blank" rel="noopener">Buka Aplikasi Pesan</a>
+      <button class="btn btn-outline" type="button" id="inq-copy-btn">Salin Pesan</button>
+    </div>
+  </div>
+</form>
+
+<script>
+  import { susunPesan, tautanMailto, tautanWa } from '../../lib/whatsapp';
+
+  type FieldEl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+  const form = document.querySelector<HTMLFormElement>('#project-inquiry-form');
+  if (form) {
+    const waNumber = form.dataset.waNumber ?? '';
+    const email = form.dataset.email ?? '';
+    const requiredFields = [...form.querySelectorAll<FieldEl>('[required]')];
+    const resultBox = document.getElementById('inq-result')!;
+    const resultTitle = document.getElementById('inq-result-title')!;
+    const resultPreview = document.getElementById('inq-result-preview')!;
+    const primaryAction = document.getElementById('inq-primary-action') as HTMLAnchorElement;
+    const copyBtn = document.getElementById('inq-copy-btn') as HTMLButtonElement;
+
+    let latestMessage = '';
+
+    const validateField = (el: FieldEl) => {
+      const empty = !el.value.trim();
+      const errEl = document.getElementById(`${el.id}-error`);
+      el.setAttribute('aria-invalid', String(empty));
+      if (errEl) errEl.textContent = empty ? (errEl.dataset.msg ?? '') : '';
+      return !empty;
+    };
+
+    form.addEventListener('input', (e) => {
+      const target = e.target as FieldEl;
+      if (target.getAttribute('aria-invalid') === 'true') validateField(target);
+      resultBox.hidden = true;
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const invalid = requiredFields.filter((f) => !validateField(f));
+      if (invalid.length > 0) {
+        resultBox.hidden = true;
+        invalid[0].focus();
+        return;
+      }
+
+      const data = new FormData(form);
+      latestMessage = susunPesan({
+        nama: String(data.get('nama') ?? ''),
+        perusahaan: String(data.get('perusahaan') ?? ''),
+        kontakPengirim: String(data.get('kontakPengirim') ?? ''),
+        jenisProyek: String(data.get('jenisProyek') ?? ''),
+        kebutuhan: String(data.get('kebutuhan') ?? ''),
+        anggaran: String(data.get('anggaran') ?? ''),
+        targetWaktu: String(data.get('targetWaktu') ?? ''),
+      });
+
+      resultPreview.textContent = latestMessage;
+
+      const waUrl = tautanWa(latestMessage, waNumber);
+      if (waUrl) {
+        resultTitle.textContent = 'Pesan WhatsApp sudah disiapkan. Periksa kembali lalu tekan kirim di WhatsApp.';
+        primaryAction.href = waUrl;
+        primaryAction.textContent = 'Buka di WhatsApp';
+        primaryAction.target = '_blank';
+        resultBox.hidden = false;
+        window.open(waUrl, '_blank', 'noopener');
+      } else {
+        const subject = `Diskusi Proyek — ${String(data.get('perusahaan') ?? '').trim()}`;
+        const mailUrl = tautanMailto(subject, latestMessage, email);
+        resultTitle.textContent =
+          'Ringkasan kebutuhan Anda telah disiapkan. Kirim langsung melalui aplikasi email atau salin teks di bawah ini.';
+        primaryAction.href = mailUrl;
+        primaryAction.textContent = 'Kirim via Email';
+        primaryAction.removeAttribute('target');
+        resultBox.hidden = false;
+      }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      if (!latestMessage || !navigator.clipboard) return;
+      try {
+        await navigator.clipboard.writeText(latestMessage);
+        copyBtn.textContent = 'Tersalin';
+        setTimeout(() => {
+          copyBtn.textContent = 'Salin Pesan';
+        }, 2000);
+      } catch {
+        copyBtn.textContent = 'Gagal menyalin';
+      }
+    });
+  }
+</script>
+
+<style>
+  .noscript-note {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    margin-bottom: 1.5rem;
+  }
+
+  .inquiry-form {
+    display: grid;
+    gap: 1.35rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+  }
+
+  .field-row {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 40rem) {
+    .field-row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .field {
+    min-width: 0;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .optional {
+    font-weight: 400;
+    color: var(--ink-subtle);
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.96875rem;
+    transition: border-color 0.15s ease;
+  }
+
+  textarea {
+    display: block;
+    resize: vertical;
+  }
+
+  :is(input, select, textarea):hover {
+    border-color: var(--accent);
+  }
+
+  [aria-invalid='true'] {
+    border: 2px solid var(--error);
+  }
+
+  .field-help {
+    margin-top: 0.35rem;
+    font-size: 0.84rem;
+    color: var(--ink-subtle);
+  }
+
+  .field-error {
+    margin-top: 0.3rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--error);
+  }
+
+  .form-footer {
+    display: grid;
+    gap: 0.85rem;
+    padding-top: 0.5rem;
+  }
+
+  .form-footer .btn {
+    justify-self: start;
+  }
+
+  .form-privacy {
+    font-size: 0.84rem;
+    color: var(--ink-subtle);
+  }
+
+  .form-result {
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .result-title {
+    font-size: 0.9375rem;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .result-preview {
+    margin: 0.85rem 0 0;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--ink-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+</style>

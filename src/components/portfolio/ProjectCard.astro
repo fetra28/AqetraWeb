@@ -1,0 +1,234 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { displayClientName, statusClassName, statusLabel } from '../../lib/projects';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  variant?: 'editorial' | 'catalog';
+  index?: number;
+}
+
+const { project, variant = 'catalog', index = 0 } = Astro.props;
+const d = project.data;
+const clientName = displayClientName(d);
+const reversed = variant === 'editorial' && index % 2 === 1;
+---
+
+<article
+  class:list={['project-item', `variant-${variant}`, { 'is-reversed': reversed }]}
+  data-category={d.category}
+>
+  <a class="project-media" href={`/proyek/${d.slug}`} aria-label={`Lihat studi kasus ${d.title}`}>
+    {
+      d.coverImage ? (
+        <Image
+          src={d.coverImage}
+          alt={d.coverAlt || `Tampilan ${d.title}`}
+          widths={[640, 1080]}
+          sizes={variant === 'editorial' ? '(max-width: 960px) 100vw, 58vw' : '(max-width: 768px) 100vw, 48vw'}
+          loading={index === 0 ? 'eager' : 'lazy'}
+        />
+      ) : (
+        <div class="media-placeholder" aria-hidden="true">
+          <span class="placeholder-kicker">{d.category}</span>
+          <strong>{d.title}</strong>
+          <span>{d.industry} &middot; {d.year}</span>
+        </div>
+      )
+    }
+  </a>
+
+  <div class="project-content">
+    <div class="project-meta">
+      <span class="meta-cat">{d.category}</span>
+      <span class="meta-sep" aria-hidden="true">/</span>
+      <span class="meta-year">{d.year}</span>
+      <span class={`status-tag ${statusClassName(d.status)}`}>{statusLabel(d.status)}</span>
+    </div>
+
+    <h3>
+      <a href={`/proyek/${d.slug}`}>{d.title}</a>
+    </h3>
+
+    <p class="project-summary">{d.summary}</p>
+
+    <dl class="project-facts">
+      <div>
+        <dt>Klien</dt>
+        <dd>{clientName}</dd>
+      </div>
+      <div>
+        <dt>Industri</dt>
+        <dd>{d.industry}</dd>
+      </div>
+    </dl>
+
+    <a class="text-link project-cta" href={`/proyek/${d.slug}`}>
+      Lihat Studi Kasus <span aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+</article>
+
+<style>
+  .project-item {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    align-items: center;
+  }
+
+  .variant-editorial {
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+    border-top: 1px solid var(--border);
+  }
+
+  .variant-editorial:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 58rem) {
+    .variant-editorial {
+      grid-template-columns: 1.25fr 1fr;
+      gap: 2rem clamp(2.5rem, 5vw, 4.5rem);
+    }
+
+    .variant-editorial.is-reversed .project-media {
+      order: 2;
+    }
+  }
+
+  .variant-catalog {
+    align-content: start;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+    transition: border-color 0.16s ease;
+  }
+
+  .variant-catalog:hover {
+    border-color: var(--border-strong);
+  }
+
+  .project-media {
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface);
+    aspect-ratio: 16 / 10;
+    text-decoration: none;
+  }
+
+  .project-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+
+  .project-media:hover img {
+    transform: scale(1.02);
+  }
+
+  .media-placeholder {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: 1.75rem;
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-strong) 100%);
+    color: var(--ink);
+  }
+
+  .placeholder-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .media-placeholder strong {
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    line-height: 1.25;
+  }
+
+  .media-placeholder span:last-child {
+    font-size: 0.875rem;
+    color: var(--ink-subtle);
+  }
+
+  .project-content {
+    display: grid;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.6rem;
+    font-size: 0.8125rem;
+    color: var(--ink-subtle);
+  }
+
+  .meta-cat {
+    font-weight: 650;
+    color: var(--ink-muted);
+  }
+
+  .meta-year {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .project-content h3 {
+    font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+  }
+
+  .variant-catalog .project-content h3 {
+    font-size: 1.25rem;
+  }
+
+  .project-content h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .project-content h3 a:hover {
+    color: var(--accent);
+  }
+
+  .project-summary {
+    font-size: 0.96875rem;
+    color: var(--ink-muted);
+  }
+
+  .project-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .project-facts dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-subtle);
+  }
+
+  .project-facts dd {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .project-cta {
+    justify-self: start;
+  }
+</style>

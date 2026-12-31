@@ -3,15 +3,54 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/global.css';
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
-import { draf, kontak } from '../lib/situs';
-import { pesanAwal, tautanKonsultasi, tautanWa } from '../lib/whatsapp';
+import { draf, kontak, navigasi, studio } from '../lib/situs';
+import { pesanAwal, tautanWa } from '../lib/whatsapp';
 
 interface Props {
   judul: string;
   deskripsi: string;
+  ogImage?: string;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
-const { judul, deskripsi } = Astro.props;
-const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+
+const { judul, deskripsi, ogImage = '/og-image.png', structuredData } = Astro.props;
+const pathname = Astro.url.pathname;
+const canonical = Astro.site ? new URL(pathname, Astro.site).toString() : undefined;
+const ogImageUrl = Astro.site ? new URL(ogImage, Astro.site).toString() : ogImage;
+
+const isActive = (href: string) => {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(`${href}/`);
+};
+
+const waUmum = tautanWa(pesanAwal.umum);
+
+const baseJsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: studio.nama,
+    description: studio.posisi,
+    email: kontak.email,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Banjarmasin',
+      addressRegion: 'Kalimantan Selatan',
+      addressCountry: 'ID',
+    },
+    ...(Astro.site ? { url: Astro.site.toString() } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: studio.nama,
+    inLanguage: 'id-ID',
+    ...(Astro.site ? { url: Astro.site.toString() } : {}),
+  },
+];
+
+const extraJsonLd = structuredData ? (Array.isArray(structuredData) ? structuredData : [structuredData]) : [];
+const allJsonLd = [...baseJsonLd, ...extraJsonLd];
 ---
 
 <!doctype html>
@@ -21,155 +60,445 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{judul}</title>
     <meta name="description" content={deskripsi} />
-    {draf && <meta name="robots" content="noindex" />}
+    {draf && <meta name="robots" content="noindex, nofollow" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content={studio.nama} />
     <meta property="og:title" content={judul} />
     <meta property="og:description" content={deskripsi} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={judul} />
+    <meta name="twitter:description" content={deskripsi} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    {allJsonLd.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema)} />)}
   </head>
   <body>
-    <a class="lewati" href="#isi">Langsung ke isi</a>
+    <a class="skip-link" href="#konten-utama">Langsung ke konten utama</a>
+
     {
       draf && (
-        <aside class="draf" aria-label="Status situs">
-          <strong>Versi draf.</strong> Bagian bertanda [ISI] menunggu data dari pemilik.
+        <aside class="draft-banner" aria-label="Status situs">
+          <div class="container">
+            <strong>Mode Draf.</strong> Situs tidak diindeks mesin pencari sampai nomor WhatsApp dan domain produksi dikonfigurasi di{' '}
+            <code>src/lib/situs.ts</code> &amp; <code>astro.config.mjs</code>.
+          </div>
         </aside>
       )
     }
-    <header>
-      <div class="pulau">
-        <a class="merek" href="/">
-          <Image src={logo} alt="" width={44} densities={[1, 2]} loading="eager" />
-          <span class="nama">Aqetra Dev</span>
-          <span class="kini" aria-hidden="true"></span>
+
+    <header class="site-header">
+      <div class="nav-island">
+        <a class="brand" href="/" aria-label={`${studio.nama} — Beranda`}>
+          <Image src={logo} alt="" width={36} height={36} densities={[1, 2]} loading="eager" />
+          <span class="brand-name">{studio.nama}</span>
         </a>
-        <nav id="menu" aria-label="Menu utama">
-          <a href="/#layanan">Layanan</a>
-          <a href="/#cara-kerja">Cara kerja</a>
-          <a href="/#tanya-jawab">Tanya jawab</a>
+
+        <nav id="menu-utama" class="nav-links" aria-label="Navigasi utama">
+          {
+            navigasi.map((item) => (
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
         </nav>
-        <a class="tombol" href={tautanKonsultasi} target="_blank" rel="noopener">Jadwalkan konsultasi</a>
-        <button class="buka" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menu">
-          <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true">
-            <path d="M0 1.5h22M0 8h22M0 14.5h22" stroke="currentColor" stroke-width="2.5"></path>
-          </svg>
-        </button>
+
+        <div class="nav-actions">
+          <a class="btn btn-primary nav-cta" href="/kontak">Diskusikan Proyek</a>
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-controls="menu-utama"
+            aria-expanded="false"
+            aria-label="Buka menu navigasi"
+          >
+            <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
+              <path d="M0 1.5h20M0 7h20M0 12.5h20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
-    <noscript><style is:inline>#menu { height: auto !important; visibility: visible !important; } .buka { display: none !important; }</style></noscript>
 
-    <main id="isi" tabindex="-1"><slot /></main>
+    <noscript>
+      <style is:inline>
+        .nav-links {
+          display: flex !important;
+          height: auto !important;
+          visibility: visible !important;
+        }
+        .menu-toggle {
+          display: none !important;
+        }
+      </style>
+    </noscript>
 
-    <footer>
-      <div class="wadah">
-        <p class="merek">
-          <Image src={logo} alt="" width={44} densities={[1, 2]} />
-          Aqetra Dev
-        </p>
-        <address>
-          <span>WhatsApp: {kontak.whatsapp ? <a href={tautanWa(pesanAwal.umum)}>+{kontak.whatsapp}</a> : '[ISI: nomor]'}</span>
-          {!kontak.cal && <span>Cal.com: [ISI: tautan]</span>}
-          <span>Email: {kontak.email ? <a href={`mailto:${kontak.email}`}>{kontak.email}</a> : '[ISI: email]'}</span>
-          <span>{kontak.lokasi || '[ISI: kota atau alamat]'}</span>
-        </address>
-        <a class="tautan" href="/kebijakan-privasi">Kebijakan privasi</a>
+    <main id="konten-utama" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <Image src={logo} alt="" width={36} height={36} densities={[1, 2]} />
+            <span class="brand-name">{studio.nama}</span>
+          </a>
+          <p class="footer-desc">{studio.posisi}</p>
+          <p class="footer-loc">{studio.lokasi}</p>
+        </div>
+
+        <div class="footer-col">
+          <h2 class="footer-heading">Navigasi</h2>
+          <ul>
+            {
+              navigasi.map((item) => (
+                <li>
+                  <a href={item.href}>{item.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h2 class="footer-heading">Kontak</h2>
+          <address class="footer-contact">
+            <a href={`mailto:${kontak.email}`}>{kontak.email}</a>
+            {
+              waUmum ? (
+                <a href={waUmum} target="_blank" rel="noopener">
+                  WhatsApp (+{kontak.whatsapp})
+                </a>
+              ) : (
+                draf && <span class="draft-note">WhatsApp: belum dikonfigurasi</span>
+              )
+            }
+            {
+              kontak.cal && (
+                <a href={kontak.cal} target="_blank" rel="noopener">
+                  Jadwalkan via Cal.com
+                </a>
+              )
+            }
+            <a href="/kontak">Form Diskusi Proyek</a>
+          </address>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <p>&copy; {new Date().getFullYear()} {studio.nama}. Seluruh hak cipta dilindungi.</p>
+        <a href="/kebijakan-privasi">Kebijakan Privasi</a>
       </div>
     </footer>
 
     <script>
-      const pulau = document.querySelector<HTMLElement>('.pulau')!;
-      const tombol = pulau.querySelector<HTMLButtonElement>('.buka')!;
-      const kini = pulau.querySelector('.kini')!;
+      const island = document.querySelector<HTMLElement>('.nav-island');
+      const toggle = island?.querySelector<HTMLButtonElement>('.menu-toggle');
+      const nav = island?.querySelector<HTMLElement>('#menu-utama');
 
-      const buka = (ya: boolean) => {
-        pulau.classList.toggle('terbuka', ya);
-        tombol.setAttribute('aria-expanded', String(ya));
-      };
-      tombol.addEventListener('click', () => {
-        buka(!pulau.classList.contains('terbuka'));
-        // Di desktop tombol hilang saat pulau melebar, jadi fokus pindah ke menu.
-        if (!tombol.offsetParent) pulau.querySelector<HTMLElement>('nav a')!.focus();
-      });
-      pulau.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && matchMedia('(min-width: 48rem)').matches && buka(true));
-      pulau.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && matchMedia('(min-width: 48rem)').matches && buka(false));
-      pulau.querySelector('nav')!.addEventListener('click', (e) => (e.target as Element).closest('a') && buka(false));
-      document.addEventListener('click', (e) => !pulau.contains(e.target as Node) && buka(false));
-      document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape' || !pulau.classList.contains('terbuka')) return;
-        const dalamMenu = pulau.contains(document.activeElement);
-        buka(false);
-        if (dalamMenu) tombol.focus();
-      });
+      if (island && toggle && nav) {
+        const setOpen = (open: boolean) => {
+          island.classList.toggle('is-open', open);
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+        };
 
-      const bagian = [...document.querySelectorAll<HTMLElement>('[data-bagian]')];
-      const ikuti = () => {
-        pulau.classList.toggle('ringkas', scrollY > 80);
-        const aktif = bagian.findLast((b) => b.getBoundingClientRect().top < innerHeight * 0.4);
-        const nama = aktif?.dataset.bagian ?? '';
-        if (kini.textContent !== nama) kini.textContent = nama;
-      };
-      addEventListener('scroll', ikuti, { passive: true });
-      ikuti();
+        toggle.addEventListener('click', () => {
+          const next = !island.classList.contains('is-open');
+          setOpen(next);
+          if (next) nav.querySelector<HTMLElement>('a')?.focus();
+        });
+
+        nav.addEventListener('click', (e) => {
+          if ((e.target as Element).closest('a')) setOpen(false);
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!island.contains(e.target as Node)) setOpen(false);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && island.classList.contains('is-open')) {
+            const inside = island.contains(document.activeElement);
+            setOpen(false);
+            if (inside) toggle.focus();
+          }
+        });
+      }
     </script>
   </body>
 </html>
 
 <style>
-  .lewati { position: absolute; left: 1rem; top: -5rem; z-index: 3; padding: 0.75rem 1rem; background: #fff; }
-  .lewati:focus { top: 0.5rem; }
-  main:focus { outline: none; }
-  .draf { padding: 0.5rem 1.25rem; background: var(--navy); color: #fff; font-size: 0.875rem; text-align: center; }
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -6rem;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md);
+    background: var(--ink);
+    color: #ffffff;
+    font-weight: 650;
+    text-decoration: none;
+  }
 
-  .merek { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--navy); font-size: 1.125rem; font-weight: 750; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
-  .merek img { height: auto; }
+  .skip-link:focus {
+    top: 0.75rem;
+  }
 
-  /* Tinggi header tetap, supaya pulau yang membesar tidak menggeser isi halaman. */
-  header { position: sticky; top: 0.75rem; z-index: 2; height: 3.75rem; margin-top: 0.75rem; pointer-events: none; }
-  .pulau {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem;
-    width: calc(100% - 1.5rem); max-width: 46rem; margin-inline: auto; padding: 0.5rem 0.5rem 0.5rem 0.9rem;
-    border: 1px solid rgb(0 32 72 / 0.12); border-radius: 1.875rem;
-    background: rgb(255 255 255 / 0.72); backdrop-filter: blur(14px) saturate(1.6);
-    box-shadow: 0 8px 28px rgb(0 32 72 / 0.14); /* menandai pulau melayang di atas isi */
+  main:focus {
+    outline: none;
+  }
+
+  .draft-banner {
+    padding: 0.55rem 0;
+    background: var(--ink);
+    color: #e2ecf8;
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .draft-banner code {
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.14);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 0.85rem 1.25rem;
+    pointer-events: none;
+  }
+
+  .nav-island {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    width: min(100%, var(--container));
+    margin-inline: auto;
+    padding: 0.55rem 0.65rem 0.55rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 6px 24px rgb(7 25 51 / 0.06);
     pointer-events: auto;
-    transition: max-width 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
   }
-  .pulau.ringkas { max-width: 27rem; }
-  @media (prefers-reduced-transparency: reduce) { .pulau { background: #fff; } }
 
-  .pulau .merek { flex: 1 1 0; min-width: 0; min-height: 2.75rem; font-size: 1rem; gap: 0.5rem; }
-  .pulau .merek img { width: 36px; }
-  .kini { display: none; }
-  .ringkas:not(.terbuka) .kini:not(:empty) { display: inline; overflow: hidden; text-overflow: ellipsis; }
-  .ringkas:not(.terbuka) .nama:has(+ .kini:not(:empty)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .pulau .tombol { min-height: 2.75rem; padding: 0.4rem 1rem; border-radius: 1.375rem; font-size: 0.9375rem; white-space: nowrap; }
-  nav a { display: flex; align-items: center; min-height: 2.75rem; color: var(--navy); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
-  nav a:hover { color: var(--biru); text-decoration: underline; }
-  .buka { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--navy); }
-  .buka:hover, .buka:active { background: rgb(0 32 72 / 0.08); }
-
-  @media (max-width: 47.99rem) {
-    nav { order: 1; width: 100%; height: 0; overflow: clip; visibility: hidden; transition: height 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), visibility 0.35s; }
-    .terbuka nav { height: auto; visibility: visible; }
-    .pulau.terbuka { max-width: 46rem; background: rgb(255 255 255 / 0.92); }
-    nav a { min-height: 3.25rem; padding-left: 0.25rem; font-size: 1.125rem; }
+  @media (prefers-reduced-transparency: reduce) {
+    .nav-island {
+      background: #ffffff;
+    }
   }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .brand img {
+    width: 32px;
+    height: auto;
+  }
+
+  .brand-name {
+    font-size: 1.0625rem;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: var(--radius-md);
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .nav-links a:hover {
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  .nav-links a[aria-current='page'] {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nav-cta {
+    min-height: 2.5rem;
+    padding: 0.45rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .menu-toggle {
+    display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: #ffffff;
+    color: var(--ink);
+  }
+
+  .menu-toggle:hover {
+    background: var(--surface);
+  }
+
+  @media (max-width: 56rem) {
+    .menu-toggle {
+      display: grid;
+    }
+
+    .nav-links {
+      order: 3;
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      padding: 0.5rem 0 0.35rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-island.is-open .nav-links {
+      display: flex;
+    }
+
+    .nav-links a {
+      min-height: 2.85rem;
+      padding-inline: 0.6rem;
+    }
+  }
+
+  @media (max-width: 28rem) {
+    .nav-cta {
+      display: none;
+    }
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding-top: clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: 2.5rem 3rem;
+    padding-bottom: 3rem;
+  }
+
   @media (min-width: 48rem) {
-    .pulau.terbuka { max-width: 46rem; }
-    nav { display: flex; gap: 2rem; margin-right: 1.25rem; transition: opacity 0.3s 0.1s; }
-    @starting-style { nav { opacity: 0; } }
-    .ringkas:not(.terbuka) nav, .pulau:not(.ringkas) .buka, .terbuka .buka { display: none; }
-  }
-  /* Di HP hanya logo yang tampil, supaya teks tombol tidak terpotong. Nama tetap terbaca pembaca layar. */
-  @media (max-width: 27.99rem) {
-    .pulau .nama { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .pulau .kini { display: none !important; }
+    .footer-grid {
+      grid-template-columns: 1.6fr 0.8fr 1fr;
+    }
   }
 
-  footer { padding-block: 3rem; border-top: 1px solid var(--garis); }
-  footer .wadah { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2.5rem; }
-  address { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; font-style: normal; font-size: 0.9375rem; }
+  .footer-desc {
+    max-width: 30rem;
+    margin-top: 1rem;
+    font-size: 0.9375rem;
+    color: var(--ink-muted);
+  }
+
+  .footer-loc {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--ink-subtle);
+  }
+
+  .footer-heading {
+    margin-bottom: 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+
+  .footer-col ul,
+  .footer-contact {
+    display: grid;
+    gap: 0.45rem;
+    font-style: normal;
+  }
+
+  .footer-col a,
+  .footer-contact a {
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 550;
+    text-decoration: none;
+  }
+
+  .footer-col a:hover,
+  .footer-contact a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .draft-note {
+    font-size: 0.875rem;
+    color: var(--ink-subtle);
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+    color: var(--ink-subtle);
+  }
+
+  .footer-bottom a {
+    color: var(--ink-muted);
+    font-weight: 550;
+    text-decoration: none;
+  }
+
+  .footer-bottom a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
 </style>

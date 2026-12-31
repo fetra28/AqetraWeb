@@ -1,23 +1,44 @@
 import { kontak } from './situs.ts';
 
 export const pesanAwal = {
-  umum: 'Halo Aqetra Dev, saya ingin berdiskusi tentang kebutuhan sistem di bisnis saya.',
-  konsultasi: 'Halo Aqetra Dev, saya ingin menjadwalkan konsultasi tentang kebutuhan sistem di bisnis saya.',
-  web: 'Halo Aqetra Dev, saya ingin berdiskusi tentang sistem web untuk bisnis saya.',
-  erp: 'Halo Aqetra Dev, saya ingin berdiskusi tentang ERP untuk bisnis saya.',
-  integrasi: 'Halo Aqetra Dev, saya ingin berdiskusi tentang integrasi sistem di bisnis saya.',
+  umum: 'Halo Aqetra Dev, saya ingin berdiskusi tentang kebutuhan sistem di bisnis kami.',
+  konsultasi: 'Halo Aqetra Dev, saya ingin menjadwalkan diskusi mengenai rencana pengembangan sistem.',
+  proyek: 'Halo Aqetra Dev, saya ingin meminta informasi lebih lanjut mengenai proyek dan kapabilitas tim Anda.',
 };
 
-// Tanpa nomor, wa.me meminta pengguna memilih kontak, jadi tautan tetap bisa dicoba selama draf.
-// toWellFormed: maxlength bisa memotong emoji di tengah, dan encodeURIComponent akan gagal karenanya.
-export const tautanWa = (pesan: string, nomor = kontak.whatsapp) =>
-  `https://wa.me/${nomor}?text=${encodeURIComponent(pesan.toWellFormed())}`;
+// toWellFormed: maxlength bisa memotong emoji (surrogate pair) di tengah, mencegah URIError pada encodeURIComponent.
+export const tautanWa = (pesan: string, nomor = kontak.whatsapp) => {
+  const bersih = nomor.replace(/\D/g, '');
+  if (!bersih) return '';
+  return `https://wa.me/${bersih}?text=${encodeURIComponent(pesan.toWellFormed())}`;
+};
 
-// Selama tautan Cal.com kosong, tombol konsultasi memakai WhatsApp.
-export const tautanKonsultasi = kontak.cal || tautanWa(pesanAwal.konsultasi);
+export const tautanMailto = (subjek: string, isi: string, email = kontak.email) => {
+  if (!email) return '';
+  const s = encodeURIComponent(subjek.toWellFormed());
+  const b = encodeURIComponent(isi.toWellFormed());
+  return `mailto:${email}?subject=${s}&body=${b}`;
+};
 
-export const susunPesan = (isian: { nama: string; usaha: string; layanan: string; kebutuhan: string }) =>
-  `Halo Aqetra Dev, saya ${isian.nama.trim()} dari ${isian.usaha.trim()}.
+export interface IsianProyek {
+  nama: string;
+  perusahaan: string;
+  kontakPengirim: string;
+  jenisProyek: string;
+  kebutuhan: string;
+  anggaran?: string;
+  targetWaktu?: string;
+}
 
-Layanan: ${isian.layanan}
-Kebutuhan: ${isian.kebutuhan.trim()}`;
+export const susunPesan = (isian: IsianProyek) => {
+  const baris = [
+    `Halo Aqetra Dev, saya ${isian.nama.trim()} dari ${isian.perusahaan.trim()}.`,
+    '',
+    `Kontak: ${isian.kontakPengirim.trim()}`,
+    `Jenis proyek: ${isian.jenisProyek}`,
+    `Kebutuhan: ${isian.kebutuhan.trim()}`,
+  ];
+  if (isian.anggaran?.trim()) baris.push(`Perkiraan anggaran: ${isian.anggaran.trim()}`);
+  if (isian.targetWaktu?.trim()) baris.push(`Target waktu: ${isian.targetWaktu.trim()}`);
+  return baris.join('\n');
+};

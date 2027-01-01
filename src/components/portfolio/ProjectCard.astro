@@ -6,12 +6,10 @@ import { displayClientName, statusClassName, statusLabel } from '../../lib/proje
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  index?: number;
   sizes?: string;
 }
 
-// Tanpa index, gambar dimuat saat mendekati layar.
-const { project, index, sizes = '(max-width: 768px) 100vw, 48vw' } = Astro.props;
+const { project, sizes = '(max-width: 768px) 100vw, 48vw' } = Astro.props;
 const d = project.data;
 const clientName = displayClientName(d);
 const { ke, t } = pakaiBahasa(Astro.url);
@@ -27,7 +25,7 @@ const tujuan = ke(`/proyek/${d.slug}`);
           alt={d.coverAlt || d.title}
           widths={[640, 1080]}
           sizes={sizes}
-          loading={index === 0 ? 'eager' : 'lazy'}
+          loading="lazy"
         />
       ) : (
         <div class="media-placeholder" aria-hidden="true">

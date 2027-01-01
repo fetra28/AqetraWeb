@@ -58,8 +58,8 @@ const showFilter = projects.length >= 2 && activeCategories.length >= 2;
             )}
 
             <div class="catalog-grid" id="project-catalog">
-              {projects.map((project, index) => (
-                <ProjectCard project={project} index={index} />
+              {projects.map((project) => (
+                <ProjectCard project={project} />
               ))}
             </div>
           </>

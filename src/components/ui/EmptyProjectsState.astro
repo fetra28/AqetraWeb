@@ -1,4 +1,5 @@
 ---
+import { pakaiBahasa } from '../../lib/bahasa';
 import { draf } from '../../lib/situs';
 
 interface Props {
@@ -6,30 +7,44 @@ interface Props {
 }
 
 const { konteks = 'katalog' } = Astro.props;
+const { ke, t } = pakaiBahasa(Astro.url);
 ---
 
 <div class="empty-portfolio">
   <div class="empty-copy">
-    <span class="eyebrow">Kurasi Studi Kasus</span>
-    <h3>Arsip proyek publik sedang dalam tahap verifikasi dan sanitasi</h3>
+    <span class="eyebrow">{t('Kurasi Studi Kasus', 'Case study curation')}</span>
+    <h3>
+      {
+        t(
+          'Arsip proyek publik sedang dalam tahap verifikasi dan sanitasi',
+          'Our public project archive is being verified and sanitized',
+        )
+      }
+    </h3>
     <p>
-      Sebagian besar sistem yang kami bangun menangani data operasional internal klien. Studi kasus hanya dipublikasikan
-      setelah izin keterbukaan klien terkonfirmasi dan tampilan antarmuka disanitasi dengan data demonstrasi.
+      {
+        t(
+          'Sebagian besar sistem yang kami bangun menangani data operasional internal klien. Studi kasus hanya dipublikasikan setelah izin keterbukaan klien terkonfirmasi dan tampilan antarmuka disanitasi dengan data demonstrasi.',
+          'Most of the systems we build handle internal client operations. We publish a case study only after the client has confirmed disclosure and the interface has been sanitized with demonstration data.',
+        )
+      }
     </p>
     <div class="empty-actions">
-      <a class="btn btn-primary" href="/kontak">Minta Paparan Kapabilitas</a>
+      <a class="btn btn-primary" href={ke('/kontak')}>{t('Minta Paparan Kapabilitas', 'Request a Capability Overview')}</a>
       {konteks === 'beranda' && (
-        <a class="btn btn-outline" href="/keahlian">Lihat Kompetensi Kami</a>
+        <a class="btn btn-outline" href={ke('/keahlian')}>{t('Lihat Kompetensi Kami', 'See Our Expertise')}</a>
       )}
     </div>
   </div>
 
   {
     draf && (
-      <div class="owner-hint" aria-label="Panduan pengelola">
-        <strong>Catatan Mode Draf:</strong> Tambahkan studi kasus terverifikasi di{' '}
-        <code>src/content/projects/</code> menggunakan template <code>_template.md</code> dan ubah{' '}
-        <code>published: true</code> agar proyek tampil otomatis di halaman ini.
+      <div class="owner-hint">
+        <strong>{t('Catatan Mode Draf:', 'Draft mode note:')}</strong>{' '}
+        {t('Tambahkan studi kasus terverifikasi di', 'Add verified case studies in')}{' '}
+        <code>src/content/projects/</code> {t('menggunakan template', 'using the template')} <code>_template.md</code>{' '}
+        {t('dan ubah', 'and set')} <code>published: true</code>{' '}
+        {t('agar proyek tampil otomatis di halaman ini.', 'to show the project on this page.')}
       </div>
     )
   }

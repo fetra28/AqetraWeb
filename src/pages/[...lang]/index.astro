@@ -1,0 +1,346 @@
+---
+
+import Base from '../../layouts/Base.astro';
+import HeroPreview from '../../components/sections/HeroPreview.astro';
+import CollaborationCta from '../../components/sections/CollaborationCta.astro';
+import ProjectCarousel from '../../components/portfolio/ProjectCarousel.astro';
+import EmptyProjectsState from '../../components/ui/EmptyProjectsState.astro';
+import { jalurBahasa, pakaiBahasa } from '../../lib/bahasa';
+import { selectFeaturedProjects } from '../../lib/projects';
+import { ambilProyek } from '../../lib/proyekBahasa';
+import { keahlianUtama, prosesKerja, studio } from '../../lib/situs';
+
+export const getStaticPaths = jalurBahasa;
+
+const { bhs, ke, t } = pakaiBahasa(Astro.url);
+const publishedProjects = await ambilProyek(bhs);
+const featuredProjects = selectFeaturedProjects(publishedProjects, 5);
+---
+
+<Base
+  judul={`${studio.nama} — Software Development Studio & Technology Solutions`}
+  deskripsi={studio.posisi[bhs]}
+>
+  <!-- A. Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">{studio.eyebrow}</span>
+        <h1>
+          {t('Teknologi yang dibangun untuk cara bisnis Anda bekerja.', 'Technology built for the way your business works.')}
+        </h1>
+        <p class="lead">
+          {
+            t(
+              'Kami merancang dan mengembangkan sistem digital yang membantu perusahaan menyederhanakan operasional, menghubungkan data, dan membangun proses bisnis yang lebih efisien.',
+              'We design and develop digital systems that help companies simplify operations, connect their data, and build more efficient business processes.',
+            )
+          }
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={ke('/proyek')}>{t('Lihat Proyek Kami', 'See Our Projects')}</a>
+          <a class="btn btn-outline" href={ke('/kontak')}>{t('Diskusikan Proyek', 'Discuss a Project')}</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <HeroPreview projects={featuredProjects} />
+      </div>
+    </div>
+  </section>
+
+  <!-- B. Selected Projects -->
+  <section class="section section-surface" id="proyek-unggulan" data-bagian={t('Proyek', 'Projects')}>
+    <div class="container">
+      <ProjectCarousel projects={featuredProjects}>
+        <div>
+          <span class="eyebrow">Selected Projects</span>
+          <h2>{t('Proyek & studi kasus pilihan', 'Selected projects & case studies')}</h2>
+          <p class="lead">
+            {
+              t(
+                'Dokumentasi sistem yang kami rancang dan bangun bersama organisasi untuk menyelesaikan kebutuhan operasional nyata.',
+                'A record of systems we designed and built with organizations to meet real operational needs.',
+              )
+            }
+          </p>
+        </div>
+        <a slot="tautan" class="text-link" href={ke('/proyek')}>
+          {t('Lihat seluruh proyek', 'View all projects')} <span aria-hidden="true">&rarr;</span>
+        </a>
+      </ProjectCarousel>
+      {featuredProjects.length === 0 && <EmptyProjectsState konteks="beranda" />}
+    </div>
+  </section>
+
+  <!-- C. About Aqetra Dev -->
+  <section class="section" id="tentang-ringkas" data-bagian={t('Tentang', 'About')}>
+    <div class="container about-grid">
+      <div>
+        <span class="eyebrow">{t('Tentang Aqetra Dev', 'About Aqetra Dev')}</span>
+        <h2>
+          {
+            t(
+              'Pendekatan rekayasa yang dimulai dari pemahaman operasional',
+              'Engineering that starts with understanding your operations',
+            )
+          }
+        </h2>
+      </div>
+      <div class="about-copy">
+        <p>
+          {studio.posisi[bhs]}
+        </p>
+        <p>
+          {
+            t(
+              'Sebelum menentukan arsitektur atau menulis baris kode pertama, kami memetakan bagaimana data bergerak di perusahaan Anda, di mana hambatan proses terjadi, dan modul apa yang memberi dampak paling relevan bagi tim operasional.',
+              'Before we choose an architecture or write the first line of code, we map how data moves through your company, where the process gets stuck, and which module matters most to your operational team.',
+            )
+          }
+        </p>
+        <p>
+          {
+            t(
+              'Kami bekerja sebagai tim pengembangan yang terstruktur — menggabungkan analisis sistem, desain antarmuka, dan implementasi perangkat lunak untuk perusahaan maupun UMKM yang siap menata sistem digitalnya.',
+              'We work as a structured development team that combines system analysis, interface design, and software implementation for companies and small businesses ready to organize their digital systems.',
+            )
+          }
+        </p>
+        <a class="text-link" href={ke('/tentang')}>
+          {t('Pelajari cara kami bekerja sebagai tim', 'See how we work as a team')} <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- D. Core Expertise -->
+  <section class="section section-surface" id="keahlian" data-bagian={t('Keahlian', 'Expertise')}>
+    <div class="container">
+      <div class="section-head-split">
+        <div>
+          <span class="eyebrow">Core Expertise</span>
+          <h2>{t('Kompetensi utama pengembangan sistem', 'Our core system development skills')}</h2>
+          <p class="lead">
+            {
+              t(
+                'Fokus kami adalah membangun perangkat lunak bisnis yang relevan dengan alur kerja organisasi, bukan sekadar menyesuaikan template.',
+                'We focus on building business software around the workflow of your organization instead of adjusting a template.',
+              )
+            }
+          </p>
+        </div>
+        <a class="text-link" href={ke('/keahlian')}>
+          {t('Detail keahlian & ruang lingkup', 'Expertise & scope in detail')} <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+
+      <ol class="expertise-grid">
+        {
+          keahlianUtama.map((item) => (
+            <li class="expertise-card">
+              <span class="item-code" aria-hidden="true">{item.kode}</span>
+              <h3>{item.judul}</h3>
+              <p class="item-desc">{item.ringkasan[bhs]}</p>
+              <p class="item-benefit">
+                <strong>{t('Nilai bisnis:', 'Business value:')}</strong> {item.manfaat[bhs]}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- E. How We Work -->
+  <section class="section" id="proses" data-bagian={t('Proses', 'Process')}>
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">How We Work</span>
+        <h2>
+          {
+            t(
+              'Tahapan kerja yang terukur dari analisis hingga pemeliharaan',
+              'Measurable stages, from analysis to maintenance',
+            )
+          }
+        </h2>
+        <p class="lead">
+          {
+            t(
+              'Setiap tahap memiliki luaran tertulis yang dapat diperiksa bersama sebelum melangkah ke tahap berikutnya.',
+              'Each stage has written output that we review together before moving on to the next one.',
+            )
+          }
+        </p>
+      </div>
+
+      <ol class="process-list">
+        {
+          prosesKerja.map((step) => (
+            <li class="process-row">
+              <span class="process-num" aria-hidden="true">{step.nomor}</span>
+              <div class="process-main">
+                <h3>{step.tahap}</h3>
+                <p>{step.deskripsi[bhs]}</p>
+              </div>
+              <div class="process-deliverable">
+                <span class="deliverable-label">Deliverable</span>
+                <p>{step.deliverable[bhs]}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- F. Collaboration CTA -->
+  <CollaborationCta />
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(3rem, 6.5vw, 5.5rem) clamp(3.5rem, 7vw, 6rem);
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: 2.75rem clamp(2.5rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  @media (min-width: 60rem) {
+    .hero-grid {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+
+  .hero-visual {
+    min-width: 0;
+  }
+
+  .hero-copy h1 {
+    margin-top: 1rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  /* About */
+  .about-grid {
+    display: grid;
+    gap: 2rem clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 56rem) {
+    .about-grid {
+      grid-template-columns: 1fr 1.25fr;
+    }
+  }
+
+  .about-grid h2 {
+    margin-top: 0.75rem;
+  }
+
+  .about-copy {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .about-copy .text-link {
+    justify-self: start;
+    margin-top: 0.35rem;
+  }
+
+  /* Core Expertise */
+  .expertise-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+
+  .expertise-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+  }
+
+  .item-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .item-desc {
+    font-size: 0.96875rem;
+  }
+
+  .item-benefit {
+    margin-top: auto;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+    color: var(--ink-subtle);
+  }
+
+  .item-benefit strong {
+    color: var(--ink);
+  }
+
+  /* How We Work */
+  .process-list {
+    border-top: 1.5px solid var(--ink);
+  }
+
+  .process-row {
+    display: grid;
+    gap: 0.75rem 2rem;
+    padding-block: 1.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 56rem) {
+    .process-row {
+      grid-template-columns: 3.5rem 1.3fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .process-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .process-main p {
+    margin-top: 0.45rem;
+    font-size: 0.96875rem;
+  }
+
+  .deliverable-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    margin-bottom: 0.25rem;
+  }
+
+  .process-deliverable p {
+    font-size: 0.9375rem;
+    color: var(--ink);
+  }
+</style>

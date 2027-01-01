@@ -1,0 +1,196 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import ProjectInquiryForm from '../../components/sections/ProjectInquiryForm.astro';
+import { jalurBahasa, pakaiBahasa } from '../../lib/bahasa';
+import { draf, kontak, studio } from '../../lib/situs';
+import { pesanAwal, tautanWa } from '../../lib/whatsapp';
+
+export const getStaticPaths = jalurBahasa;
+
+const { bhs, t } = pakaiBahasa(Astro.url);
+const waLink = tautanWa(pesanAwal.umum[bhs]);
+---
+
+<Base
+  judul={`${t('Kontak & Diskusi Proyek', 'Contact & Project Discussion')} | ${studio.nama}`}
+  deskripsi={t(
+    'Hubungi Aqetra Dev untuk mendiskusikan kebutuhan sistem web, ERP custom, atau integrasi sistem di bisnis Anda.',
+    'Contact Aqetra Dev to discuss the web system, custom ERP, or system integration your business needs.',
+  )}
+>
+  <PageHeader
+    eyebrow={t('Kontak', 'Contact')}
+    judul={t('Ceritakan kebutuhan sistem di bisnis Anda', 'Tell us what systems your business needs')}
+    deskripsi={t(
+      'Isi ringkasan kebutuhan di bawah ini agar diskusi awal lebih terarah. Pesan disusun langsung di browser Anda tanpa disimpan di server.',
+      'Fill in a short summary below to give our first discussion a clear focus. The message is put together in your browser and is not stored on a server.',
+    )}
+  />
+
+  <section class="section">
+    <div class="container contact-grid">
+      <aside class="contact-info" aria-label={t('Informasi kontak langsung', 'Direct contact information')}>
+        <h2>{t('Saluran Komunikasi', 'Ways to reach us')}</h2>
+        <p class="info-intro">
+          {
+            t(
+              'Anda dapat mengisi form di samping atau menghubungi kami langsung melalui saluran resmi berikut.',
+              'You can fill in the form on this page or contact us directly through these official channels.',
+            )
+          }
+        </p>
+
+        <dl class="channel-list">
+          <div>
+            <dt>Email</dt>
+            <dd>
+              <a href={`mailto:${kontak.email}`}>{kontak.email}</a>
+            </dd>
+          </div>
+
+          {
+            waLink ? (
+              <div>
+                <dt>WhatsApp</dt>
+                <dd>
+                  <a href={waLink} target="_blank" rel="noopener">
+                    +{kontak.whatsapp}
+                  </a>
+                </dd>
+              </div>
+            ) : (
+              draf && (
+                <div>
+                  <dt>WhatsApp</dt>
+                  <dd class="draft-placeholder">{t('Belum dikonfigurasi (atur di src/lib/situs.ts)', 'Not configured yet (set it in src/lib/situs.ts)')}</dd>
+                </div>
+              )
+            )
+          }
+
+          {
+            kontak.cal && (
+              <div>
+                <dt>{t('Jadwal Pertemuan', 'Meeting Schedule')}</dt>
+                <dd>
+                  <a href={kontak.cal} target="_blank" rel="noopener">
+                    {t('Jadwalkan sesi melalui Cal.com', 'Schedule a session on Cal.com')} &rarr;
+                  </a>
+                </dd>
+              </div>
+            )
+          }
+
+          <div>
+            <dt>{t('Lokasi', 'Location')}</dt>
+            <dd>{studio.lokasi[bhs]}</dd>
+          </div>
+        </dl>
+
+        <div class="expect-box">
+          <h3>{t('Alur setelah Anda menghubungi kami', 'What happens after you contact us')}</h3>
+          <ol>
+            <li>
+              {t('Kami meninjau ringkasan kebutuhan yang Anda kirimkan.', 'We review the summary of needs you sent.')}
+            </li>
+            <li>
+              {
+                t(
+                  'Kami menjadwalkan diskusi singkat untuk memetakan alur kerja dan prioritas sistem.',
+                  'We schedule a short discussion to map your workflow and system priorities.',
+                )
+              }
+            </li>
+            <li>
+              {
+                t(
+                  'Kami menyusun rekomendasi pendekatan, cakupan bertahap, serta estimasi kerja tertulis.',
+                  'We prepare a recommended approach, a staged scope, and a written work estimate.',
+                )
+              }
+            </li>
+          </ol>
+        </div>
+      </aside>
+
+      <div class="contact-form-wrap">
+        <ProjectInquiryForm />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact-grid {
+    display: grid;
+    gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 58rem) {
+    .contact-grid {
+      grid-template-columns: 22rem 1fr;
+    }
+  }
+
+  .contact-info h2 {
+    font-size: 1.375rem;
+  }
+
+  .info-intro {
+    margin-top: 0.65rem;
+    font-size: 0.96875rem;
+  }
+
+  .channel-list {
+    display: grid;
+    gap: 1.1rem;
+    margin-top: 1.75rem;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--border);
+  }
+
+  .channel-list dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+
+  .channel-list dd {
+    margin-top: 0.25rem;
+    font-size: 0.96875rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .draft-placeholder {
+    font-weight: 450;
+    color: var(--ink-subtle);
+    font-size: 0.875rem;
+  }
+
+  .expect-box {
+    margin-top: 1.75rem;
+    padding: 1.35rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .expect-box h3 {
+    font-size: 0.9375rem;
+  }
+
+  .expect-box ol {
+    margin-top: 0.85rem;
+    padding-left: 1.15rem;
+    list-style: decimal;
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+</style>

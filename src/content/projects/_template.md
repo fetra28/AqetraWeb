@@ -3,6 +3,8 @@
 # Salin file ini ke nama file baru (tanpa awalan underscore `_`), misalnya:
 #   src/content/projects/sistem-operasional-logistik.md
 #
+# Versi Inggris: src/content/projects-en/<slug>.md (lihat docs/PENGELOLAAN_PORTOFOLIO.md).
+#
 # File dengan awalan `_` tidak diproses oleh Astro Content Collections.
 # Ubah `published: true` HANYA setelah data diverifikasi, izin klien dikonfirmasi,
 # dan seluruh screenshot telah disanitasi dari data sensitif.

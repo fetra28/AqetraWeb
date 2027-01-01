@@ -3,6 +3,7 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/global.css';
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
+import { pakaiBahasa } from '../lib/bahasa';
 import { draf, kontak, navigasi, studio } from '../lib/situs';
 import { pesanAwal, tautanWa } from '../lib/whatsapp';
 
@@ -17,26 +18,28 @@ const { judul, deskripsi, ogImage = '/og-image.png', structuredData } = Astro.pr
 const pathname = Astro.url.pathname;
 const canonical = Astro.site ? new URL(pathname, Astro.site).toString() : undefined;
 const ogImageUrl = Astro.site ? new URL(ogImage, Astro.site).toString() : ogImage;
+const { bhs, asal, ke, t } = pakaiBahasa(Astro.url);
+const bahasaLain = t('en' as const, 'id' as const);
+const alternatif = Astro.site
+  ? (['id', 'en'] as const).map((b) => ({ b, url: new URL(ke(asal, b).replace(/\/?$/, '/'), Astro.site).toString() }))
+  : [];
 
-const isActive = (href: string) => {
-  if (href === '/') return pathname === '/';
-  return pathname === href || pathname.startsWith(`${href}/`);
-};
+const isActive = (href: string) => asal === href || (href !== '/' && asal.startsWith(`${href}/`));
 
-const activeNavLabel = navigasi.find((item) => item.href !== '/' && isActive(item.href))?.label ?? '';
-const waUmum = tautanWa(pesanAwal.umum);
+const activeNavLabel = navigasi.find((item) => item.href !== '/' && isActive(item.href))?.label[bhs] ?? '';
+const waUmum = tautanWa(pesanAwal.umum[bhs]);
 
 const baseJsonLd: Record<string, unknown>[] = [
   {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: studio.nama,
-    description: studio.posisi,
+    description: studio.posisi[bhs],
     email: kontak.email,
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Banjarmasin',
-      addressRegion: 'Kalimantan Selatan',
+      addressRegion: t('Kalimantan Selatan', 'South Kalimantan'),
       addressCountry: 'ID',
     },
     ...(Astro.site ? { url: Astro.site.toString() } : {}),
@@ -45,7 +48,7 @@ const baseJsonLd: Record<string, unknown>[] = [
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: studio.nama,
-    inLanguage: 'id-ID',
+    inLanguage: t('id-ID', 'en'),
     ...(Astro.site ? { url: Astro.site.toString() } : {}),
   },
 ];
@@ -55,7 +58,7 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
 ---
 
 <!doctype html>
-<html lang="id">
+<html lang={bhs}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -63,8 +66,9 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
     <meta name="description" content={deskripsi} />
     {draf && <meta name="robots" content="noindex, nofollow" />}
     {canonical && <link rel="canonical" href={canonical} />}
+    {alternatif.map(({ b, url }) => <link rel="alternate" hreflang={b} href={url} />)}
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="id_ID" />
+    <meta property="og:locale" content={t('id_ID', 'en_US')} />
     <meta property="og:site_name" content={studio.nama} />
     <meta property="og:title" content={judul} />
     <meta property="og:description" content={deskripsi} />
@@ -74,19 +78,31 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
     <meta name="twitter:title" content={judul} />
     <meta name="twitter:description" content={deskripsi} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1526" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // Dijalankan sebelum halaman digambar supaya tema pilihan tidak berkedip.
+      try {
+        const tema = localStorage.getItem('tema');
+        if (tema === 'light' || tema === 'dark') document.documentElement.dataset.theme = tema;
+      } catch {}
+    </script>
     <link rel="icon" type="image/png" href="/favicon.png" />
     {allJsonLd.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema)} />)}
   </head>
   <body>
-    <a class="skip-link" href="#konten-utama">Langsung ke konten utama</a>
+    <a class="skip-link" href="#konten-utama">{t('Langsung ke konten utama', 'Skip to main content')}</a>
 
     {
       draf && (
-        <aside class="draft-banner" aria-label="Status situs">
+        <aside class="draft-banner" aria-label={t('Status situs', 'Site status')}>
           <div class="container">
-            <strong>Mode Draf.</strong> Situs tidak diindeks mesin pencari sampai nomor WhatsApp dan domain produksi
-            dikonfigurasi di <code>src/lib/situs.ts</code> &amp; <code>astro.config.mjs</code>.
+            <strong>{t('Mode Draf.', 'Draft mode.')}</strong>{' '}
+            {t(
+              'Situs tidak diindeks mesin pencari sampai nomor WhatsApp dan domain produksi dikonfigurasi di',
+              'Search engines do not index this site until the WhatsApp number and production domain are set in',
+            )}{' '}
+            <code>src/lib/situs.ts</code> &amp; <code>astro.config.mjs</code>.
           </div>
         </aside>
       )
@@ -94,30 +110,43 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
 
     <header class="site-header">
       <div class="pulau" data-default-label={activeNavLabel}>
-        <a class="brand" href="/" aria-label={`${studio.nama} — Beranda`}>
+        <a class="brand" href={ke('/')} aria-label={`${studio.nama}, ${t('Beranda', 'Home')}`}>
           <Image src={logo} alt="" width={36} height={36} densities={[1, 2]} loading="eager" />
           <span class="nama">{studio.nama}</span>
           <span class="kini" aria-hidden="true">{activeNavLabel}</span>
         </a>
 
-        <nav id="menu-utama" class="nav-links" aria-label="Navigasi utama">
+        <nav id="menu-utama" class="nav-links" aria-label={t('Navigasi utama', 'Main navigation')}>
           {
             navigasi.map((item) => (
-              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
-                {item.label}
+              <a href={ke(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label[bhs]}
               </a>
             ))
           }
+          <div class="alat">
+            <a class="bahasa" href={ke(asal, bahasaLain)} lang={bahasaLain} hreflang={bahasaLain}>
+              <span class="kode">{bahasaLain.toUpperCase()}</span>
+              <span class="ket">{t('English', 'Bahasa Indonesia')}</span>
+            </a>
+            <button class="tema" type="button" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor" />
+              </svg>
+              <span class="ket">{t('Mode gelap', 'Dark mode')}</span>
+            </button>
+          </div>
         </nav>
 
-        <a class="btn btn-primary nav-cta" href="/kontak">Diskusikan Proyek</a>
+        <a class="btn btn-primary nav-cta" href={ke('/kontak')}>{t('Diskusikan Proyek', 'Discuss a Project')}</a>
 
         <button
           class="buka"
           type="button"
           aria-controls="menu-utama"
           aria-expanded="false"
-          aria-label="Buka menu navigasi"
+          aria-label={t('Buka menu navigasi', 'Open navigation menu')}
         >
           <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
             <path d="M0 1.5h20M0 7h20M0 12.5h20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
@@ -132,7 +161,8 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
           height: auto !important;
           visibility: visible !important;
         }
-        .buka {
+        .buka,
+        .tema {
           display: none !important;
         }
       </style>
@@ -145,21 +175,21 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-brand">
-          <a class="brand" href="/">
+          <a class="brand" href={ke('/')}>
             <Image src={logo} alt="" width={36} height={36} densities={[1, 2]} />
             <span class="nama">{studio.nama}</span>
           </a>
-          <p class="footer-desc">{studio.posisi}</p>
-          <p class="footer-loc">{studio.lokasi}</p>
+          <p class="footer-desc">{studio.posisi[bhs]}</p>
+          <p class="footer-loc">{studio.lokasi[bhs]}</p>
         </div>
 
         <div class="footer-col">
-          <h2 class="footer-heading">Navigasi</h2>
+          <h2 class="footer-heading">{t('Navigasi', 'Navigation')}</h2>
           <ul>
             {
               navigasi.map((item) => (
                 <li>
-                  <a href={item.href}>{item.label}</a>
+                  <a href={ke(item.href)}>{item.label[bhs]}</a>
                 </li>
               ))
             }
@@ -167,7 +197,7 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
         </div>
 
         <div class="footer-col">
-          <h2 class="footer-heading">Kontak</h2>
+          <h2 class="footer-heading">{t('Kontak', 'Contact')}</h2>
           <address class="footer-contact">
             <a href={`mailto:${kontak.email}`}>{kontak.email}</a>
             {
@@ -176,28 +206,54 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
                   WhatsApp (+{kontak.whatsapp})
                 </a>
               ) : (
-                draf && <span class="draft-note">WhatsApp: belum dikonfigurasi</span>
+                draf && <span class="draft-note">WhatsApp: {t('belum dikonfigurasi', 'not configured yet')}</span>
               )
             }
             {
               kontak.cal && (
                 <a href={kontak.cal} target="_blank" rel="noopener">
-                  Jadwalkan via Cal.com
+                  {t('Jadwalkan via Cal.com', 'Schedule via Cal.com')}
                 </a>
               )
             }
-            <a href="/kontak">Form Diskusi Proyek</a>
+            <a href={ke('/kontak')}>{t('Form Diskusi Proyek', 'Project inquiry form')}</a>
           </address>
         </div>
       </div>
 
       <div class="container footer-bottom">
-        <p>&copy; {new Date().getFullYear()} {studio.nama}. Seluruh hak cipta dilindungi.</p>
-        <a href="/kebijakan-privasi">Kebijakan Privasi</a>
+        <p>&copy; {new Date().getFullYear()} {studio.nama}. {t('Seluruh hak cipta dilindungi.', 'All rights reserved.')}</p>
+        <a href={ke('/kebijakan-privasi')}>{t('Kebijakan Privasi', 'Privacy Policy')}</a>
       </div>
     </footer>
 
     <script>
+      import { pakaiBahasa } from '../lib/bahasa';
+
+      const { t } = pakaiBahasa(location);
+
+      const akar = document.documentElement;
+      const tombolTema = document.querySelector('.tema');
+      const sistemGelap = matchMedia('(prefers-color-scheme: dark)');
+      const gelap = () => (akar.dataset.theme ? akar.dataset.theme === 'dark' : sistemGelap.matches);
+      const tandaiTema = () => {
+        tombolTema?.setAttribute('aria-pressed', String(gelap()));
+        // Warna bilah browser mengikuti tema yang sedang tampil, bukan hanya pengaturan perangkat.
+        for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'))
+          meta.content = gelap() ? '#0b1526' : '#ffffff';
+      };
+      tombolTema?.addEventListener('click', () => {
+        akar.dataset.theme = gelap() ? 'light' : 'dark';
+        try {
+          localStorage.setItem('tema', akar.dataset.theme);
+        } catch {
+          // Penyimpanan diblokir: tema tetap berganti untuk halaman ini.
+        }
+        tandaiTema();
+      });
+      sistemGelap.addEventListener('change', tandaiTema);
+      tandaiTema();
+
       const pulau = document.querySelector<HTMLElement>('.pulau');
       const tombol = pulau?.querySelector<HTMLButtonElement>('.buka');
       const kini = pulau?.querySelector<HTMLElement>('.kini');
@@ -209,7 +265,7 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
         const buka = (ya: boolean) => {
           pulau.classList.toggle('terbuka', ya);
           tombol.setAttribute('aria-expanded', String(ya));
-          tombol.setAttribute('aria-label', ya ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+          tombol.setAttribute('aria-label', ya ? t('Tutup menu navigasi', 'Close navigation menu') : t('Buka menu navigasi', 'Open navigation menu'));
         };
 
         tombol.addEventListener('click', () => {
@@ -269,7 +325,7 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
     padding: 0.75rem 1.25rem;
     border-radius: var(--radius-md);
     background: var(--ink);
-    color: #ffffff;
+    color: var(--bg);
     font-weight: 650;
     text-decoration: none;
   }
@@ -284,7 +340,7 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
 
   .draft-banner {
     padding: 0.55rem 0;
-    background: var(--ink);
+    background: var(--panel);
     color: #e2ecf8;
     font-size: 0.8125rem;
     text-align: center;
@@ -317,11 +373,11 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
     max-width: 58rem;
     margin-inline: auto;
     padding: 0.45rem 0.5rem 0.45rem 0.9rem;
-    border: 1px solid rgb(7 25 51 / 0.12);
+    border: 1px solid var(--border);
     border-radius: 1.875rem;
-    background: rgb(255 255 255 / 0.78);
+    background: var(--island);
     backdrop-filter: blur(14px) saturate(1.6);
-    box-shadow: 0 8px 28px rgb(7 25 51 / 0.12);
+    box-shadow: 0 8px 28px var(--shadow);
     pointer-events: auto;
     transition: max-width 0.5s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.25s ease;
   }
@@ -332,7 +388,7 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
 
   @media (prefers-reduced-transparency: reduce) {
     .pulau {
-      background: #ffffff;
+      background: var(--bg);
     }
   }
 
@@ -348,6 +404,9 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
   .brand img {
     width: 34px;
     height: auto;
+    border-radius: 2px;
+    background: var(--logo-backing);
+    box-shadow: 0 0 0 4px var(--logo-backing);
   }
 
   .brand .nama {
@@ -383,10 +442,11 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
     clip-path: inset(50%);
   }
 
-  .nav-links a {
+  .nav-links :is(a, .tema) {
     display: flex;
     align-items: center;
-    min-height: 2.5rem;
+    gap: 0.5rem;
+    min-height: 2.75rem;
     padding: 0.25rem 0.65rem;
     border-radius: 1.25rem;
     color: var(--ink);
@@ -397,9 +457,27 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
     transition: color 0.15s ease, background-color 0.15s ease;
   }
 
-  .nav-links a:hover {
+  .nav-links :is(a, .tema):hover {
     color: var(--accent);
-    background: rgb(15 92 192 / 0.08);
+    background: var(--accent-soft);
+  }
+
+  .nav-links .tema {
+    border: 0;
+    background: none;
+    font-family: inherit;
+  }
+
+  .nav-links .tema[aria-pressed='true'] {
+    color: var(--accent);
+  }
+
+  .nav-links .tema:active {
+    background: var(--surface-strong);
+  }
+
+  .alat {
+    display: flex;
   }
 
   .nav-links a[aria-current='page'] {
@@ -429,7 +507,7 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
 
   .buka:hover,
   .buka:active {
-    background: rgb(7 25 51 / 0.08);
+    background: var(--accent-soft);
   }
 
   @media (max-width: 55.99rem) {
@@ -444,7 +522,7 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
 
     .pulau.terbuka {
       max-width: 58rem;
-      background: rgb(255 255 255 / 0.95);
+      background: var(--island-solid);
     }
 
     .pulau.terbuka .nav-links {
@@ -453,11 +531,23 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
       padding: 0.5rem 0 0.35rem;
     }
 
-    .nav-links a {
+    .nav-links :is(a, .tema) {
       min-height: 3rem;
       padding-inline: 0.65rem;
       border-radius: var(--radius-md);
       font-size: 1rem;
+    }
+
+    .alat {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin-top: 0.35rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .kode {
+      display: none;
     }
   }
 
@@ -469,9 +559,21 @@ const allJsonLd = [...baseJsonLd, ...extraJsonLd];
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 0.25rem;
-      margin-right: 0.5rem;
+      gap: 0.15rem;
       transition: opacity 0.3s 0.1s;
+    }
+
+    .alat :is(a, .tema) {
+      justify-content: center;
+      min-width: 2.75rem;
+    }
+
+    .ket {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
 
     @starting-style {

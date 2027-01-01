@@ -25,13 +25,14 @@ Seluruh studi kasus dikelola menggunakan **Astro Content Collections** di folder
    - `industry`, `client`, `clientDisclosure`: `'public' | 'anonymous' | 'internal'`
    - `year` (contoh: `'2025'` atau `'2025–2026'`)
    - `status`: `'Completed' | 'In Development' | 'Internal Product' | 'Prototype' | 'Confidential'`
-   - `featured`: `true` agar muncul di bagian *Selected Projects* pada halaman Beranda (maks. 4 proyek)
+   - `featured`: `true` agar muncul di bagian *Selected Projects* pada halaman Beranda (maks. 5 proyek)
    - `published`: `false` selama peninjauan internal; ubah ke `true` jika siap tayang
-   - `technologies`: daftar `{ name, group }` — otomatis diagregasi ke bagian *Technology & Engineering* di Beranda dan `/keahlian`
+   - `technologies`: daftar `{ name, group }` — otomatis diagregasi ke halaman `/keahlian`
    - `responsibilities`, `challenge`, `approach`, `solution`, `outcomes`
    - `confidentiality`: `'public' | 'sanitized' | 'restricted'`
 4. Tuliskan latar belakang (*Background*) di bagian body Markdown di bawah batas `---`.
-5. Jalankan validasi:
+5. Buat versi Inggrisnya di `src/content/projects-en/` dengan **nama berkas sama persis dengan `slug`** proyek. Isinya hanya teks yang diterjemahkan (`title`, `summary`, `industry`, `client`, `coverAlt`, `responsibilities`, `challenge`, `approach`, `solution`, `architectureSummary`, `outcomes`, `links`) dan body Markdown. Salin salah satu berkas yang ada sebagai contoh. Tanpa berkas ini, proyek tetap tampil di `/en` dalam bahasa Indonesia dengan keterangan.
+6. Jalankan validasi:
    ```bash
    npm test
    npm run build
@@ -50,7 +51,17 @@ Seluruh studi kasus dikelola menggunakan **Astro Content Collections** di folder
 
 ---
 
-## 3. Konfigurasi Kontak, Tim, & Rilis Produksi
+## 3. Bahasa & Tema
+
+- Satu berkas di `src/pages/[...lang]/` menghasilkan dua halaman: `/keahlian` (Indonesia) dan `/en/keahlian` (Inggris).
+- Teks halaman ditulis berdampingan: `t('Teks Indonesia', 'English text')`. Data di `src/lib/situs.ts` memakai `{ id: '...', en: '...' }`. Ubah keduanya sekaligus.
+- Tautan internal ditulis `href={ke('/kontak')}` supaya pengunjung tetap di bahasanya.
+- Warna kedua tema ada di `src/styles/global.css` sebagai `light-dark(terang, gelap)`. Pakai token itu, jangan menulis kode warna langsung di komponen.
+- Tema awal mengikuti perangkat pengunjung. Pilihan lewat tombol disimpan di browser pengunjung (`localStorage`, kunci `tema`).
+
+---
+
+## 4. Konfigurasi Kontak, Tim, & Rilis Produksi
 
 ### A. Kontak & Mode Draf (`src/lib/situs.ts`)
 - Isi `kontak.whatsapp` dalam format internasional tanpa `+` atau spasi (contoh: `'6281234567890'`).

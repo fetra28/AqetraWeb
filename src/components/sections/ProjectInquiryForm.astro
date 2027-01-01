@@ -1,12 +1,19 @@
 ---
+import { pakaiBahasa } from '../../lib/bahasa';
 import { kontak } from '../../lib/situs';
 
 const hasWhatsapp = Boolean(kontak.whatsapp);
+const { ke, t } = pakaiBahasa(Astro.url);
 ---
 
 <noscript>
   <p class="noscript-note">
-    JavaScript tidak aktif. Silakan kirim kebutuhan proyek Anda langsung melalui email ke{' '}
+    {
+      t(
+        'JavaScript tidak aktif. Silakan kirim kebutuhan proyek Anda langsung melalui email ke',
+        'JavaScript is turned off. Please send your project needs by email to',
+      )
+    }{' '}
     <a href={`mailto:${kontak.email}`}>{kontak.email}</a>.
   </p>
 </noscript>
@@ -20,7 +27,7 @@ const hasWhatsapp = Boolean(kontak.whatsapp);
 >
   <div class="field-row">
     <div class="field">
-      <label for="inq-nama">Nama lengkap <span aria-hidden="true">*</span></label>
+      <label for="inq-nama">{t('Nama lengkap', 'Full name')} <span aria-hidden="true">*</span></label>
       <input
         id="inq-nama"
         name="nama"
@@ -30,11 +37,11 @@ const hasWhatsapp = Boolean(kontak.whatsapp);
         required
         aria-describedby="inq-nama-error"
       />
-      <p class="field-error" id="inq-nama-error" data-msg="Tulis nama Anda."></p>
+      <p class="field-error" id="inq-nama-error" data-msg={t('Tulis nama Anda.', 'Enter your name.')}></p>
     </div>
 
     <div class="field">
-      <label for="inq-perusahaan">Perusahaan atau organisasi <span aria-hidden="true">*</span></label>
+      <label for="inq-perusahaan">{t('Perusahaan atau organisasi', 'Company or organization')} <span aria-hidden="true">*</span></label>
       <input
         id="inq-perusahaan"
         name="perusahaan"
@@ -44,43 +51,56 @@ const hasWhatsapp = Boolean(kontak.whatsapp);
         required
         aria-describedby="inq-perusahaan-error"
       />
-      <p class="field-error" id="inq-perusahaan-error" data-msg="Tulis nama perusahaan atau organisasi Anda."></p>
+      <p
+        class="field-error"
+        id="inq-perusahaan-error"
+        data-msg={t('Tulis nama perusahaan atau organisasi Anda.', 'Enter the name of your company or organization.')}
+      >
+      </p>
     </div>
   </div>
 
   <div class="field-row">
     <div class="field">
-      <label for="inq-kontak">Email atau nomor WhatsApp <span aria-hidden="true">*</span></label>
+      <label for="inq-kontak">{t('Email atau nomor WhatsApp', 'Email or WhatsApp number')} <span aria-hidden="true">*</span></label>
       <input
         id="inq-kontak"
         name="kontakPengirim"
         type="text"
         maxlength="120"
         autocomplete="email"
-        placeholder="nama@perusahaan.com atau 08xxxxxxxxxx"
+        placeholder={t('nama@perusahaan.com atau 08xxxxxxxxxx', 'name@company.com or +62xxxxxxxxxxx')}
         required
         aria-describedby="inq-kontak-error"
       />
-      <p class="field-error" id="inq-kontak-error" data-msg="Tulis email atau nomor WhatsApp yang dapat dihubungi."></p>
+      <p
+        class="field-error"
+        id="inq-kontak-error"
+        data-msg={t(
+          'Tulis email atau nomor WhatsApp yang dapat dihubungi.',
+          'Enter an email address or WhatsApp number where we can reach you.',
+        )}
+      >
+      </p>
     </div>
 
     <div class="field">
-      <label for="inq-jenis">Jenis proyek <span aria-hidden="true">*</span></label>
+      <label for="inq-jenis">{t('Jenis proyek', 'Project type')} <span aria-hidden="true">*</span></label>
       <select id="inq-jenis" name="jenisProyek" required aria-describedby="inq-jenis-error">
-        <option value="">Pilih jenis proyek</option>
+        <option value="">{t('Pilih jenis proyek', 'Choose a project type')}</option>
         <option>Custom Business Software</option>
         <option>ERP &amp; Operational Systems</option>
         <option>Web Application Development</option>
         <option>System Integration &amp; Automation</option>
         <option>Data Management &amp; Reporting</option>
-        <option>Konsultasi / Belum yakin</option>
+        <option>{t('Konsultasi / Belum yakin', 'Consultation / Not sure yet')}</option>
       </select>
-      <p class="field-error" id="inq-jenis-error" data-msg="Pilih jenis proyek yang paling sesuai."></p>
+      <p class="field-error" id="inq-jenis-error" data-msg={t('Pilih jenis proyek yang paling sesuai.', 'Choose the closest project type.')}></p>
     </div>
   </div>
 
   <div class="field">
-    <label for="inq-kebutuhan">Permasalahan atau kebutuhan bisnis <span aria-hidden="true">*</span></label>
+    <label for="inq-kebutuhan">{t('Permasalahan atau kebutuhan bisnis', 'Business problem or need')} <span aria-hidden="true">*</span></label>
     <textarea
       id="inq-kebutuhan"
       name="kebutuhan"
@@ -90,42 +110,61 @@ const hasWhatsapp = Boolean(kontak.whatsapp);
       aria-describedby="inq-kebutuhan-help inq-kebutuhan-error"
     ></textarea>
     <p class="field-help" id="inq-kebutuhan-help">
-      Ceritakan proses operasional saat ini, kendala utama, atau sistem yang ingin dihubungkan (maks. 1.500 karakter).
+      {
+        t(
+          'Ceritakan proses operasional saat ini, kendala utama, atau sistem yang ingin dihubungkan (maks. 1.500 karakter).',
+          'Describe your current process, the main obstacle, or the systems you want to connect (max. 1,500 characters).',
+        )
+      }
     </p>
-    <p class="field-error" id="inq-kebutuhan-error" data-msg="Jelaskan kebutuhan atau permasalahan bisnis secara singkat."></p>
+    <p
+      class="field-error"
+      id="inq-kebutuhan-error"
+      data-msg={t('Jelaskan kebutuhan atau permasalahan bisnis secara singkat.', 'Briefly describe your business need or problem.')}
+    >
+    </p>
   </div>
 
   <div class="field-row">
     <div class="field">
-      <label for="inq-anggaran">Perkiraan anggaran <span class="optional">(opsional)</span></label>
+      <label for="inq-anggaran">{t('Perkiraan anggaran', 'Estimated budget')} <span class="optional">{t('(opsional)', '(optional)')}</span></label>
       <input
         id="inq-anggaran"
         name="anggaran"
         type="text"
         maxlength="100"
-        placeholder="Misalnya: menyesuaikan hasil analisis"
+        placeholder={t('Misalnya: menyesuaikan hasil analisis', 'For example: depends on the analysis')}
       />
     </div>
 
     <div class="field">
-      <label for="inq-waktu">Target waktu implementasi <span class="optional">(opsional)</span></label>
+      <label for="inq-waktu">{t('Target waktu implementasi', 'Target timeline')} <span class="optional">{t('(opsional)', '(optional)')}</span></label>
       <input
         id="inq-waktu"
         name="targetWaktu"
         type="text"
         maxlength="100"
-        placeholder="Misalnya: Q3 atau bertahap 3 bulan"
+        placeholder={t('Misalnya: Q3 atau bertahap 3 bulan', 'For example: Q3, or in stages over 3 months')}
       />
     </div>
   </div>
 
   <div class="form-footer">
     <button class="btn btn-primary" type="submit">
-      {hasWhatsapp ? 'Susun & Lanjutkan ke WhatsApp' : 'Susun Ringkasan & Kirim via Email'}
+      {
+        hasWhatsapp
+          ? t('Susun & Lanjutkan ke WhatsApp', 'Prepare & Continue to WhatsApp')
+          : t('Susun Ringkasan & Kirim via Email', 'Prepare Summary & Send by Email')
+      }
     </button>
     <p class="form-privacy">
-      Data hanya disusun di browser Anda dan tidak disimpan di server situs ini. Baca{' '}
-      <a href="/kebijakan-privasi">Kebijakan Privasi</a>.
+      {
+        t(
+          'Data hanya disusun di browser Anda dan tidak disimpan di server situs ini. Baca',
+          'Your data is only put together in your browser and is not stored on the server of this site. Read the',
+        )
+      }{' '}
+      <a href={ke('/kebijakan-privasi')}>{t('Kebijakan Privasi', 'Privacy Policy')}</a>.
     </p>
   </div>
 
@@ -133,14 +172,17 @@ const hasWhatsapp = Boolean(kontak.whatsapp);
     <p class="result-title" id="inq-result-title"></p>
     <pre class="result-preview" id="inq-result-preview"></pre>
     <div class="result-actions">
-      <a class="btn btn-primary" id="inq-primary-action" target="_blank" rel="noopener">Buka Aplikasi Pesan</a>
-      <button class="btn btn-outline" type="button" id="inq-copy-btn">Salin Pesan</button>
+      <a class="btn btn-primary" id="inq-primary-action" target="_blank" rel="noopener">{t('Buka Aplikasi Pesan', 'Open Messaging App')}</a>
+      <button class="btn btn-outline" type="button" id="inq-copy-btn">{t('Salin Pesan', 'Copy Message')}</button>
     </div>
   </div>
 </form>
 
 <script>
+  import { pakaiBahasa } from '../../lib/bahasa';
   import { susunPesan, tautanMailto, tautanWa } from '../../lib/whatsapp';
+
+  const { bhs, t } = pakaiBahasa(location);
 
   type FieldEl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -189,25 +231,30 @@ const hasWhatsapp = Boolean(kontak.whatsapp);
         kebutuhan: String(data.get('kebutuhan') ?? ''),
         anggaran: String(data.get('anggaran') ?? ''),
         targetWaktu: String(data.get('targetWaktu') ?? ''),
-      });
+      }, bhs);
 
       resultPreview.textContent = latestMessage;
 
       const waUrl = tautanWa(latestMessage, waNumber);
       if (waUrl) {
-        resultTitle.textContent = 'Pesan WhatsApp sudah disiapkan. Periksa kembali lalu tekan kirim di WhatsApp.';
+        resultTitle.textContent = t(
+          'Pesan WhatsApp sudah disiapkan. Periksa kembali lalu tekan kirim di WhatsApp.',
+          'Your WhatsApp message is ready. Check it, then press send in WhatsApp.',
+        );
         primaryAction.href = waUrl;
-        primaryAction.textContent = 'Buka di WhatsApp';
+        primaryAction.textContent = t('Buka di WhatsApp', 'Open in WhatsApp');
         primaryAction.target = '_blank';
         resultBox.hidden = false;
         window.open(waUrl, '_blank', 'noopener');
       } else {
-        const subject = `Diskusi Proyek — ${String(data.get('perusahaan') ?? '').trim()}`;
+        const subject = `${t('Diskusi Proyek', 'Project Discussion')}: ${String(data.get('perusahaan') ?? '').trim()}`;
         const mailUrl = tautanMailto(subject, latestMessage, email);
-        resultTitle.textContent =
-          'Ringkasan kebutuhan Anda telah disiapkan. Kirim langsung melalui aplikasi email atau salin teks di bawah ini.';
+        resultTitle.textContent = t(
+          'Ringkasan kebutuhan Anda telah disiapkan. Kirim langsung melalui aplikasi email atau salin teks di bawah ini.',
+          'Your summary is ready. Send it with your email app or copy the text below.',
+        );
         primaryAction.href = mailUrl;
-        primaryAction.textContent = 'Kirim via Email';
+        primaryAction.textContent = t('Kirim via Email', 'Send by Email');
         primaryAction.removeAttribute('target');
         resultBox.hidden = false;
       }
@@ -217,12 +264,12 @@ const hasWhatsapp = Boolean(kontak.whatsapp);
       if (!latestMessage || !navigator.clipboard) return;
       try {
         await navigator.clipboard.writeText(latestMessage);
-        copyBtn.textContent = 'Tersalin';
+        copyBtn.textContent = t('Tersalin', 'Copied');
         setTimeout(() => {
-          copyBtn.textContent = 'Salin Pesan';
+          copyBtn.textContent = t('Salin Pesan', 'Copy Message');
         }, 2000);
       } catch {
-        copyBtn.textContent = 'Gagal menyalin';
+        copyBtn.textContent = t('Gagal menyalin', 'Copy failed');
       }
     });
   }

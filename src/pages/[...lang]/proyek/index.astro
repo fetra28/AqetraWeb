@@ -1,39 +1,50 @@
 ---
-import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import PageHeader from '../../components/ui/PageHeader.astro';
-import EmptyProjectsState from '../../components/ui/EmptyProjectsState.astro';
-import ProjectCard from '../../components/portfolio/ProjectCard.astro';
-import CollaborationCta from '../../components/sections/CollaborationCta.astro';
-import { filterPublishedProjects, PROJECT_CATEGORIES } from '../../lib/projects';
-import { studio } from '../../lib/situs';
 
-const allProjects = await getCollection('projects');
-const projects = filterPublishedProjects(allProjects);
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/ui/PageHeader.astro';
+import EmptyProjectsState from '../../../components/ui/EmptyProjectsState.astro';
+import ProjectCard from '../../../components/portfolio/ProjectCard.astro';
+import CollaborationCta from '../../../components/sections/CollaborationCta.astro';
+import { jalurBahasa, pakaiBahasa } from '../../../lib/bahasa';
+import { PROJECT_CATEGORIES } from '../../../lib/projects';
+import { ambilProyek } from '../../../lib/proyekBahasa';
+import { studio } from '../../../lib/situs';
+
+export const getStaticPaths = jalurBahasa;
+
+const { bhs, t } = pakaiBahasa(Astro.url);
+const projects = await ambilProyek(bhs);
 
 const activeCategories = PROJECT_CATEGORIES.filter((cat) => projects.some((p) => p.data.category === cat));
 const showFilter = projects.length >= 2 && activeCategories.length >= 2;
 ---
 
 <Base
-  judul={`Proyek & Studi Kasus | ${studio.nama}`}
-  deskripsi="Katalog studi kasus pengembangan sistem bisnis, ERP custom, aplikasi web, dan integrasi sistem oleh Aqetra Dev."
+  judul={`${t('Proyek & Studi Kasus', 'Projects & Case Studies')} | ${studio.nama}`}
+  deskripsi={t(
+    'Katalog studi kasus pengembangan sistem bisnis, ERP custom, aplikasi web, dan integrasi sistem oleh Aqetra Dev.',
+    'Case studies of business systems, custom ERP, web applications, and system integrations developed by Aqetra Dev.',
+  )}
 >
   <PageHeader
     eyebrow="Project Portfolio"
-    judul="Proyek & studi kasus sistem yang kami bangun"
-    deskripsi="Setiap studi kasus memuat konteks operasional, tantangan teknis, pendekatan arsitektur, dan hasil implementasi yang terverifikasi."
+    judul={t('Proyek & studi kasus sistem yang kami bangun', 'Projects & case studies of systems we built')}
+    deskripsi={t(
+      'Setiap studi kasus memuat konteks operasional, tantangan teknis, pendekatan arsitektur, dan hasil implementasi yang terverifikasi.',
+      'Each case study covers the operational context, technical challenges, architectural approach, and verified implementation results.',
+    )}
   />
 
   <section class="section">
     <div class="container">
+      <h2 class="sr-only">{t('Daftar proyek', 'Project list')}</h2>
       {
         projects.length > 0 ? (
           <>
             {showFilter && (
-              <div class="filter-bar" role="group" aria-label="Filter kategori proyek">
+              <div class="filter-bar" role="group" aria-label={t('Filter kategori proyek', 'Filter projects by category')}>
                 <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">
-                  Semua ({projects.length})
+                  {t('Semua', 'All')} ({projects.length})
                 </button>
                 {activeCategories.map((cat) => {
                   const count = projects.filter((p) => p.data.category === cat).length;
@@ -48,7 +59,7 @@ const showFilter = projects.length >= 2 && activeCategories.length >= 2;
 
             <div class="catalog-grid" id="project-catalog">
               {projects.map((project, index) => (
-                <ProjectCard project={project} variant="catalog" index={index} />
+                <ProjectCard project={project} index={index} />
               ))}
             </div>
           </>
@@ -113,7 +124,7 @@ const showFilter = projects.length >= 2 && activeCategories.length >= 2;
   .filter-btn.is-active {
     border-color: var(--ink);
     background: var(--ink);
-    color: #ffffff;
+    color: var(--bg);
   }
 
   .catalog-grid {

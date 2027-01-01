@@ -1,9 +1,15 @@
+import type { Bahasa } from './bahasa.ts';
 import { kontak } from './situs.ts';
 
 export const pesanAwal = {
-  umum: 'Halo Aqetra Dev, saya ingin berdiskusi tentang kebutuhan sistem di bisnis kami.',
-  konsultasi: 'Halo Aqetra Dev, saya ingin menjadwalkan diskusi mengenai rencana pengembangan sistem.',
-  proyek: 'Halo Aqetra Dev, saya ingin meminta informasi lebih lanjut mengenai proyek dan kapabilitas tim Anda.',
+  umum: {
+    id: 'Halo Aqetra Dev, saya ingin berdiskusi tentang kebutuhan sistem di bisnis kami.',
+    en: 'Hello Aqetra Dev, I would like to discuss the system needs of our business.',
+  },
+  konsultasi: {
+    id: 'Halo Aqetra Dev, saya ingin menjadwalkan diskusi mengenai rencana pengembangan sistem.',
+    en: 'Hello Aqetra Dev, I would like to schedule a discussion about a system development plan.',
+  },
 };
 
 // toWellFormed: maxlength bisa memotong emoji (surrogate pair) di tengah, mencegah URIError pada encodeURIComponent.
@@ -30,15 +36,16 @@ export interface IsianProyek {
   targetWaktu?: string;
 }
 
-export const susunPesan = (isian: IsianProyek) => {
+export const susunPesan = (isian: IsianProyek, bhs: Bahasa = 'id') => {
+  const t = (id: string, en: string) => (bhs === 'en' ? en : id);
   const baris = [
-    `Halo Aqetra Dev, saya ${isian.nama.trim()} dari ${isian.perusahaan.trim()}.`,
+    `${t('Halo Aqetra Dev, saya', 'Hello Aqetra Dev, I am')} ${isian.nama.trim()} ${t('dari', 'from')} ${isian.perusahaan.trim()}.`,
     '',
-    `Kontak: ${isian.kontakPengirim.trim()}`,
-    `Jenis proyek: ${isian.jenisProyek}`,
-    `Kebutuhan: ${isian.kebutuhan.trim()}`,
+    `${t('Kontak', 'Contact')}: ${isian.kontakPengirim.trim()}`,
+    `${t('Jenis proyek', 'Project type')}: ${isian.jenisProyek}`,
+    `${t('Kebutuhan', 'Needs')}: ${isian.kebutuhan.trim()}`,
   ];
-  if (isian.anggaran?.trim()) baris.push(`Perkiraan anggaran: ${isian.anggaran.trim()}`);
-  if (isian.targetWaktu?.trim()) baris.push(`Target waktu: ${isian.targetWaktu.trim()}`);
+  if (isian.anggaran?.trim()) baris.push(`${t('Perkiraan anggaran', 'Estimated budget')}: ${isian.anggaran.trim()}`);
+  if (isian.targetWaktu?.trim()) baris.push(`${t('Target waktu', 'Target timeline')}: ${isian.targetWaktu.trim()}`);
   return baris.join('\n');
 };

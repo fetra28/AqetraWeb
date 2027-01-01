@@ -1,0 +1,133 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import { jalurBahasa, pakaiBahasa } from '../../lib/bahasa';
+import { kontak, studio } from '../../lib/situs';
+
+export const getStaticPaths = jalurBahasa;
+
+const { bhs, t } = pakaiBahasa(Astro.url);
+---
+
+<Base
+  judul={`${t('Kebijakan Privasi', 'Privacy Policy')} | ${studio.nama}`}
+  deskripsi={t(
+    'Penjelasan mengenai bagaimana Aqetra Dev menangani data yang Anda kirimkan melalui form diskusi proyek, WhatsApp, email, maupun Cal.com.',
+    'How Aqetra Dev handles the data you send through the project inquiry form, WhatsApp, email, or Cal.com.',
+  )}
+>
+  <PageHeader
+    eyebrow={t('Legal & Privasi', 'Legal & Privacy')}
+    judul={t('Kebijakan Privasi', 'Privacy Policy')}
+    deskripsi={t(
+      'Halaman ini menjelaskan bagaimana data yang Anda kirimkan saat menghubungi Aqetra Dev diproses dan dilindungi.',
+      'This page explains how the data you send when contacting Aqetra Dev is processed and protected.',
+    )}
+  />
+
+  <section class="section">
+    {bhs === 'en' ? (
+    <article class="container-narrow prose">
+      <h2>1. Filling in the Project Inquiry Form</h2>
+      <p>
+        The information you enter on the Contact page (your name, company or organization, contact details, project type,
+        business needs, and budget or timeline estimates if you provide them) is processed entirely in your browser to put
+        together a message summary.
+      </p>
+      <p>
+        This is a static site and <strong>does not store</strong> form entries in a database or on a server of ours. We
+        only receive the message after you choose to send it through WhatsApp or your email app.
+      </p>
+
+      <h2>2. Data Received Through WhatsApp and Email</h2>
+      <p>
+        When you contact us through WhatsApp or email, we receive your contact identity (WhatsApp number or email
+        address), your name, and the content of your message. We use this information only to answer questions, analyze
+        project needs, and prepare work proposals.
+      </p>
+      <p>
+        WhatsApp and email providers are operated by third parties and are subject to the privacy policy of each provider.
+      </p>
+
+      <h2>3. Scheduling Meetings Through Cal.com</h2>
+      <p>
+        If a Cal.com scheduling link is active and you choose to use it, data such as your name, email, chosen time, and
+        meeting notes is processed by Cal.com and passed on to us to coordinate the meeting. Cal.com has its own privacy
+        policy.
+      </p>
+
+      <h2>4. Confidentiality of Client Project Information</h2>
+      <p>
+        The operational data in every case study on this site has been sanitized. We do not show original transaction
+        data, client financial information, system credentials, or company identities without written consent from the data
+        owner.
+      </p>
+
+      <h2>5. Cookies and Tracking</h2>
+      <p>
+        This site does not set tracking cookies, advertising pixels, or third-party analytics scripts. If you choose the
+        light or dark theme, that choice is stored in your own browser and is not sent to us.
+      </p>
+
+      <h2>6. Your Rights Over Personal Data</h2>
+      <p>
+        Under Indonesian Law Number 27 of 2022 on Personal Data Protection, you have the right to request access to,
+        correction of, or deletion of the personal data you have sent us. Send your request by email to{' '}
+        <a href={`mailto:${kontak.email}`}>{kontak.email}</a>.
+      </p>
+    </article>
+    ) : (
+    <article class="container-narrow prose">
+      <h2>1. Pengisian Form Diskusi Proyek</h2>
+      <p>
+        Informasi yang Anda masukkan pada halaman Kontak — meliputi nama, perusahaan atau organisasi, kontak, jenis
+        proyek, kebutuhan bisnis, serta estimasi anggaran atau waktu (bila diisi) — diproses sepenuhnya di browser Anda
+        untuk menyusun ringkasan pesan.
+      </p>
+      <p>
+        Situs ini bersifat statis dan <strong>tidak menyimpan</strong> isian form ke dalam basis data atau server
+        pihak kami. Kami baru menerima pesan tersebut setelah Anda mengirimkannya secara sadar melalui WhatsApp atau
+        aplikasi email Anda.
+      </p>
+
+      <h2>2. Data yang Diterima Melalui WhatsApp dan Email</h2>
+      <p>
+        Saat Anda menghubungi kami melalui WhatsApp atau email, kami menerima identitas kontak (nomor WhatsApp atau
+        alamat email), nama, serta isi pesan yang Anda kirimkan. Informasi tersebut hanya digunakan untuk menanggapi
+        pertanyaan, menganalisis kebutuhan proyek, dan menyiapkan proposal kerja.
+      </p>
+      <p>
+        Layanan WhatsApp dan penyedia email dioperasikan oleh pihak ketiga dan tunduk pada kebijakan privasi
+        masing-masing penyedia.
+      </p>
+
+      <h2>3. Penjadwalan Pertemuan Melalui Cal.com</h2>
+      <p>
+        Apabila tautan penjadwalan Cal.com aktif dan Anda memilih menggunakannya, data seperti nama, email, jadwal yang
+        dipilih, dan catatan pertemuan diproses oleh Cal.com lalu diteruskan kepada kami untuk keperluan koordinasi
+        pertemuan. Cal.com memiliki kebijakan privasinya sendiri.
+      </p>
+
+      <h2>4. Kerahasiaan Informasi Proyek Klien</h2>
+      <p>
+        Seluruh studi kasus yang ditampilkan pada situs ini telah melalui sanitasi data operasional. Kami tidak
+        menampilkan data transaksi asli, informasi keuangan klien, kredensial sistem, atau identitas perusahaan tanpa
+        persetujuan tertulis dari pemilik data.
+      </p>
+
+      <h2>5. Cookie dan Pelacakan</h2>
+      <p>
+        Situs ini tidak memasang cookie pelacakan, piksel iklan, maupun skrip analitik pihak ketiga. Bila Anda memilih
+        tema terang atau gelap, pilihan itu disimpan di browser Anda sendiri dan tidak dikirim kepada kami.
+      </p>
+
+      <h2>6. Hak Anda Atas Data Pribadi</h2>
+      <p>
+        Sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi, Anda berhak meminta akses,
+        perbaikan, atau penghapusan atas data pribadi yang pernah Anda kirimkan kepada kami. Permintaan dapat dikirim
+        melalui email ke <a href={`mailto:${kontak.email}`}>{kontak.email}</a>.
+      </p>
+    </article>
+    )}
+  </section>
+</Base>

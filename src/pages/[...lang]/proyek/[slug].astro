@@ -1,0 +1,29 @@
+---
+import { getEntry, render } from 'astro:content';
+import ProjectLayout from '../../../layouts/ProjectLayout.astro';
+import { pakaiBahasa } from '../../../lib/bahasa';
+import { getNextProject } from '../../../lib/projects';
+import { ambilProyek } from '../../../lib/proyekBahasa';
+
+export async function getStaticPaths() {
+  const perBahasa = await Promise.all(
+    (['id', 'en'] as const).map(async (bhs) => {
+      const published = await ambilProyek(bhs);
+      return published.map((project) => ({
+        params: { lang: bhs === 'id' ? undefined : bhs, slug: project.data.slug },
+        props: { project, nextProject: getNextProject(published, project.data.slug) },
+      }));
+    }),
+  );
+  return perBahasa.flat();
+}
+
+const { project, nextProject } = Astro.props;
+const { bhs } = pakaiBahasa(Astro.url);
+const terjemahan = bhs === 'en' ? await getEntry('projectsEn', project.data.slug) : undefined;
+const { Content } = await render(terjemahan ?? project);
+---
+
+<ProjectLayout project={project} nextProject={nextProject} tanpaTerjemahan={bhs === 'en' && !terjemahan}>
+  <Content />
+</ProjectLayout>

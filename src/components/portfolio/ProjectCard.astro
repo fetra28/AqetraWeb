@@ -1,32 +1,32 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { pakaiBahasa } from '../../lib/bahasa';
 import { displayClientName, statusClassName, statusLabel } from '../../lib/projects';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  variant?: 'editorial' | 'catalog';
   index?: number;
+  sizes?: string;
 }
 
-const { project, variant = 'catalog', index = 0 } = Astro.props;
+// Tanpa index, gambar dimuat saat mendekati layar.
+const { project, index, sizes = '(max-width: 768px) 100vw, 48vw' } = Astro.props;
 const d = project.data;
 const clientName = displayClientName(d);
-const reversed = variant === 'editorial' && index % 2 === 1;
+const { ke, t } = pakaiBahasa(Astro.url);
+const tujuan = ke(`/proyek/${d.slug}`);
 ---
 
-<article
-  class:list={['project-item', `variant-${variant}`, { 'is-reversed': reversed }]}
-  data-category={d.category}
->
-  <a class="project-media" href={`/proyek/${d.slug}`} aria-label={`Lihat studi kasus ${d.title}`}>
+<article class="project-item" data-category={d.category}>
+  <a class="project-media" href={tujuan} aria-label={`${t('Lihat studi kasus', 'View case study:')} ${d.title}`}>
     {
       d.coverImage ? (
         <Image
           src={d.coverImage}
-          alt={d.coverAlt || `Tampilan ${d.title}`}
+          alt={d.coverAlt || d.title}
           widths={[640, 1080]}
-          sizes={variant === 'editorial' ? '(max-width: 960px) 100vw, 58vw' : '(max-width: 768px) 100vw, 48vw'}
+          sizes={sizes}
           loading={index === 0 ? 'eager' : 'lazy'}
         />
       ) : (
@@ -48,24 +48,24 @@ const reversed = variant === 'editorial' && index % 2 === 1;
     </div>
 
     <h3>
-      <a href={`/proyek/${d.slug}`}>{d.title}</a>
+      <a href={tujuan}>{d.title}</a>
     </h3>
 
     <p class="project-summary">{d.summary}</p>
 
     <dl class="project-facts">
       <div>
-        <dt>Klien</dt>
+        <dt>{t('Klien', 'Client')}</dt>
         <dd>{clientName}</dd>
       </div>
       <div>
-        <dt>Industri</dt>
+        <dt>{t('Industri', 'Industry')}</dt>
         <dd>{d.industry}</dd>
       </div>
     </dl>
 
-    <a class="text-link project-cta" href={`/proyek/${d.slug}`}>
-      Lihat Studi Kasus <span aria-hidden="true">&rarr;</span>
+    <a class="text-link project-cta" href={tujuan}>
+      {t('Lihat Studi Kasus', 'View Case Study')} <span aria-hidden="true">&rarr;</span>
     </a>
   </div>
 </article>
@@ -73,33 +73,9 @@ const reversed = variant === 'editorial' && index % 2 === 1;
 <style>
   .project-item {
     display: grid;
-    gap: 1.5rem 2.5rem;
-    align-items: center;
-  }
-
-  .variant-editorial {
-    padding-block: clamp(2rem, 4vw, 3.25rem);
-    border-top: 1px solid var(--border);
-  }
-
-  .variant-editorial:last-child {
-    border-bottom: 1px solid var(--border);
-  }
-
-  @media (min-width: 58rem) {
-    .variant-editorial {
-      grid-template-columns: 1.25fr 1fr;
-      gap: 2rem clamp(2.5rem, 5vw, 4.5rem);
-    }
-
-    .variant-editorial.is-reversed .project-media {
-      order: 2;
-    }
-  }
-
-  .variant-catalog {
-    align-content: start;
+    grid-template-rows: auto 1fr;
     gap: 1.25rem;
+    height: 100%;
     padding: 1.5rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -107,7 +83,7 @@ const reversed = variant === 'editorial' && index % 2 === 1;
     transition: border-color 0.16s ease;
   }
 
-  .variant-catalog:hover {
+  .project-item:hover {
     border-color: var(--border-strong);
   }
 
@@ -162,6 +138,7 @@ const reversed = variant === 'editorial' && index % 2 === 1;
 
   .project-content {
     display: grid;
+    grid-template-rows: auto auto 1fr;
     gap: 0.9rem;
     min-width: 0;
   }
@@ -185,10 +162,6 @@ const reversed = variant === 'editorial' && index % 2 === 1;
   }
 
   .project-content h3 {
-    font-size: clamp(1.3rem, 2.2vw, 1.75rem);
-  }
-
-  .variant-catalog .project-content h3 {
     font-size: 1.25rem;
   }
 

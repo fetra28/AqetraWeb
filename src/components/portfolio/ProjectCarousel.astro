@@ -1,0 +1,159 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { pakaiBahasa } from '../../lib/bahasa';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+const { t } = pakaiBahasa(Astro.url);
+---
+
+<div class="carousel" role="group" aria-label={t('Carousel proyek pilihan', 'Selected projects carousel')}>
+  <div class="section-head-split">
+    <slot />
+    <div class="kontrol">
+      <slot name="tautan" />
+      <div class="panah" hidden>
+        <button type="button" data-geser="-1" aria-label={t('Proyek sebelumnya', 'Previous project')}>
+          <span aria-hidden="true">&larr;</span>
+        </button>
+        <button type="button" data-geser="1" aria-label={t('Proyek berikutnya', 'Next project')}>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ul class="rel">
+    {
+      projects.map((project) => (
+        <li>
+          <ProjectCard project={project} sizes="(max-width: 430px) 80vw, 320px" />
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="titik" aria-hidden="true" hidden>
+    {projects.map(() => <span />)}
+  </div>
+</div>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>('.carousel');
+  if (carousel) {
+    const rel = carousel.querySelector<HTMLElement>('.rel')!;
+    const panah = carousel.querySelector<HTMLElement>('.panah')!;
+    const titik = carousel.querySelector<HTMLElement>('.titik')!;
+    const card = [...rel.children] as HTMLElement[];
+    const batas = () => rel.scrollWidth - rel.clientWidth;
+
+    for (const tombol of panah.querySelectorAll('button')) {
+      tombol.addEventListener('click', () => {
+        const arah = Number(tombol.dataset.geser);
+        const diUjung = arah > 0 ? rel.scrollLeft >= batas() - 2 : rel.scrollLeft <= 2;
+        // Melingkar: dari ujung akhir kembali ke awal, dan sebaliknya.
+        if (diUjung) rel.scrollTo({ left: arah > 0 ? 0 : batas() });
+        else rel.scrollBy({ left: arah * (card[1].offsetLeft - card[0].offsetLeft) });
+      });
+    }
+
+    // Snap bisa menarik deretan kembali dan menyembunyikan card yang difokus lewat keyboard.
+    rel.addEventListener('focusin', (e) => {
+      const fokus = e.target as HTMLElement;
+      if (fokus.matches(':focus-visible')) rel.scrollTo({ left: fokus.closest('li')!.offsetLeft });
+    });
+
+    // Kontrol hanya tampil bila ada card yang belum terlihat.
+    new ResizeObserver(() => {
+      panah.hidden = titik.hidden = batas() <= 2;
+    }).observe(rel);
+
+    const pengamat = new IntersectionObserver(
+      (entri) => {
+        for (const e of entri)
+          titik.children[card.indexOf(e.target as HTMLElement)].classList.toggle('terlihat', e.intersectionRatio >= 0.6);
+      },
+      { root: rel, threshold: 0.6 },
+    );
+    for (const c of card) pengamat.observe(c);
+  }
+</script>
+
+<style>
+  .kontrol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .panah:not([hidden]) {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .panah button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .panah button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .panah button:active {
+    background: var(--accent-soft);
+  }
+
+  .rel {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86%, 23rem);
+    gap: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .rel li {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rel {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .titik:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.75rem;
+  }
+
+  .titik span {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--border-strong);
+    transition: background-color 0.2s ease;
+  }
+
+  .titik .terlihat {
+    background: var(--accent);
+  }
+</style>

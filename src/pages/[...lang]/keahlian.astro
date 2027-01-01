@@ -1,30 +1,43 @@
 ---
-import { getCollection } from 'astro:content';
-import Base from '../layouts/Base.astro';
-import PageHeader from '../components/ui/PageHeader.astro';
-import CollaborationCta from '../components/sections/CollaborationCta.astro';
-import { aggregateTechnologies, filterPublishedProjects, TECH_GROUPS } from '../lib/projects';
-import { keahlianUtama, prosesKerja, studio } from '../lib/situs';
 
-const publishedProjects = filterPublishedProjects(await getCollection('projects'));
-const techStack = aggregateTechnologies(publishedProjects);
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import CollaborationCta from '../../components/sections/CollaborationCta.astro';
+import { jalurBahasa, pakaiBahasa } from '../../lib/bahasa';
+import { aggregateTechnologies, TECH_GROUPS } from '../../lib/projects';
+import { ambilProyek } from '../../lib/proyekBahasa';
+import { keahlianUtama, prosesKerja, studio } from '../../lib/situs';
+
+export const getStaticPaths = jalurBahasa;
+
+const { bhs, t } = pakaiBahasa(Astro.url);
+const techStack = aggregateTechnologies(await ambilProyek(bhs));
 ---
 
 <Base
-  judul={`Keahlian & Pendekatan Teknis | ${studio.nama}`}
-  deskripsi="Kompetensi Aqetra Dev dalam membangun custom business software, ERP custom, aplikasi web, integrasi sistem, dan arsitektur data."
+  judul={`${t('Keahlian & Pendekatan Teknis', 'Expertise & Technical Approach')} | ${studio.nama}`}
+  deskripsi={t(
+    'Kompetensi Aqetra Dev dalam membangun custom business software, ERP custom, aplikasi web, integrasi sistem, dan arsitektur data.',
+    'What Aqetra Dev does in custom business software, custom ERP, web applications, system integration, and data architecture.',
+  )}
 >
   <PageHeader
     eyebrow="Core Expertise"
-    judul="Kompetensi teknis yang disusun untuk menyelesaikan masalah operasional"
-    deskripsi="Kami menangani pengembangan sistem dari tahap pemetaan proses bisnis hingga pemeliharaan pascarilis, baik untuk kebutuhan bertahap UMKM maupun sistem lintas divisi perusahaan."
+    judul={t(
+      'Kompetensi teknis yang disusun untuk menyelesaikan masalah operasional',
+      'Technical skills organized around solving operational problems',
+    )}
+    deskripsi={t(
+      'Kami menangani pengembangan sistem dari tahap pemetaan proses bisnis hingga pemeliharaan pascarilis, baik untuk kebutuhan bertahap UMKM maupun sistem lintas divisi perusahaan.',
+      'We handle system development from business process mapping to post-release maintenance, for small businesses that build step by step and for companies with systems across divisions.',
+    )}
   />
 
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">Bidang Keahlian</span>
-        <h2>Enam area kompetensi utama</h2>
+        <span class="eyebrow">{t('Bidang Keahlian', 'Areas of Expertise')}</span>
+        <h2>{t('Enam area kompetensi utama', 'Six core areas of expertise')}</h2>
       </div>
 
       <ol class="expertise-detail-list">
@@ -34,11 +47,11 @@ const techStack = aggregateTechnologies(publishedProjects);
               <span class="row-code" aria-hidden="true">{item.kode}</span>
               <div>
                 <h3>{item.judul}</h3>
-                <p class="row-summary">{item.ringkasan}</p>
+                <p class="row-summary">{item.ringkasan[bhs]}</p>
               </div>
               <div class="row-benefit">
-                <span class="meta-label">Manfaat Bisnis</span>
-                <p>{item.manfaat}</p>
+                <span class="meta-label">{t('Manfaat Bisnis', 'Business Benefit')}</span>
+                <p>{item.manfaat[bhs]}</p>
               </div>
             </li>
           ))
@@ -50,24 +63,33 @@ const techStack = aggregateTechnologies(publishedProjects);
   <section class="section section-surface">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">Skala Implementasi</span>
-        <h2>Pendekatan yang menyesuaikan kesiapan organisasi</h2>
+        <span class="eyebrow">{t('Skala Implementasi', 'Implementation Scale')}</span>
+        <h2>
+          {t('Pendekatan yang menyesuaikan kesiapan organisasi', 'An approach that fits how ready your organization is')}
+        </h2>
       </div>
 
       <div class="scale-grid">
         <article class="scale-card">
-          <h3>Untuk UMKM &amp; Bisnis Berkembang</h3>
+          <h3>{t('Untuk UMKM & Bisnis Berkembang', 'For Small & Growing Businesses')}</h3>
           <p>
-            Pengembangan dapat dimulai dari satu modul yang paling mendesak — seperti pencatatan stok, pesanan, atau
-            laporan penjualan — sehingga tim dapat beradaptasi tanpa mengganggu operasional harian. Modul lain dapat
-            ditambahkan kemudian di atas arsitektur yang sama.
+            {
+              t(
+                'Pengembangan dapat dimulai dari satu modul yang paling mendesak — seperti pencatatan stok, pesanan, atau laporan penjualan — sehingga tim dapat beradaptasi tanpa mengganggu operasional harian. Modul lain dapat ditambahkan kemudian di atas arsitektur yang sama.',
+                'Development can start with the single most urgent module, such as stock records, orders, or sales reports, so the team can adapt without disrupting daily operations. Other modules can be added later on the same architecture.',
+              )
+            }
           </p>
         </article>
         <article class="scale-card">
-          <h3>Untuk Perusahaan &amp; Organisasi Multi-Divisi</h3>
+          <h3>{t('Untuk Perusahaan & Organisasi Multi-Divisi', 'For Companies & Multi-Division Organizations')}</h3>
           <p>
-            Perancangan mencakup pemisahan hak akses, audit trail, alur persetujuan berjenjang, serta integrasi dengan
-            sistem akuntansi atau aplikasi eksternal yang sudah digunakan lintas cabang.
+            {
+              t(
+                'Perancangan mencakup pemisahan hak akses, audit trail, alur persetujuan berjenjang, serta integrasi dengan sistem akuntansi atau aplikasi eksternal yang sudah digunakan lintas cabang.',
+                'The design covers separate access rights, an audit trail, multi-level approvals, and integration with the accounting system or external applications already used across branches.',
+              )
+            }
           </p>
         </article>
       </div>
@@ -78,7 +100,7 @@ const techStack = aggregateTechnologies(publishedProjects);
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">How We Work</span>
-        <h2>Proses kerja &amp; luaran setiap tahap</h2>
+        <h2>{t('Proses kerja & luaran setiap tahap', 'Our process & the output of each stage')}</h2>
       </div>
 
       <ol class="steps-grid">
@@ -87,9 +109,9 @@ const techStack = aggregateTechnologies(publishedProjects);
             <li class="step-card">
               <span class="row-code" aria-hidden="true">{step.nomor}</span>
               <h3>{step.tahap}</h3>
-              <p>{step.deskripsi}</p>
+              <p>{step.deskripsi[bhs]}</p>
               <p class="step-deliv">
-                <strong>Deliverable:</strong> {step.deliverable}
+                <strong>Deliverable:</strong> {step.deliverable[bhs]}
               </p>
             </li>
           ))
@@ -102,10 +124,14 @@ const techStack = aggregateTechnologies(publishedProjects);
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Technology &amp; Engineering</span>
-        <h2>Kelompok teknologi yang kami kelola</h2>
+        <h2>{t('Kelompok teknologi yang kami kelola', 'The technologies we work with')}</h2>
         <p class="lead">
-          Pemilihan teknologi selalu mengikuti kebutuhan proyek. Daftar berikut mencerminkan fondasi terverifikasi dan
-          proyek yang telah dipublikasikan.
+          {
+            t(
+              'Pemilihan teknologi selalu mengikuti kebutuhan proyek. Daftar berikut mencerminkan fondasi terverifikasi dan proyek yang telah dipublikasikan.',
+              'We always choose technology to fit the project. This list reflects our verified foundation and published projects.',
+            )
+          }
         </p>
       </div>
 
@@ -121,7 +147,12 @@ const techStack = aggregateTechnologies(publishedProjects);
                   ))}
                 </ul>
               ) : (
-                <p class="tech-note">Ditentukan berdasarkan kebutuhan arsitektur setiap proyek.</p>
+                <p class="tech-note">
+                  {t(
+                    'Ditentukan berdasarkan kebutuhan arsitektur setiap proyek.',
+                    'Chosen to fit the architecture each project needs.',
+                  )}
+                </p>
               )}
             </div>
           ))

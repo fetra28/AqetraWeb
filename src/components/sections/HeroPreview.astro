@@ -1,63 +1,66 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { statusClassName, statusLabel } from '../../lib/projects';
+import { pakaiBahasa } from '../../lib/bahasa';
+import { displayClientName, statusClassName, statusLabel } from '../../lib/projects';
+import { posisiTumpukan } from '../../lib/tumpukan';
 
 interface Props {
   projects: CollectionEntry<'projects'>[];
 }
 
 const { projects } = Astro.props;
-const leadProject = projects[0];
-const secondaryProjects = projects.slice(1, 3);
+const { ke, t } = pakaiBahasa(Astro.url);
 ---
 
 {
-  leadProject ? (
-    <div class="hero-showcase" aria-label="Pratinjau proyek unggulan">
-      <a class="showcase-primary" href={`/proyek/${leadProject.data.slug}`}>
-        <div class="showcase-bar">
-          <span class="bar-cat">{leadProject.data.category}</span>
-          <span class={`status-tag ${statusClassName(leadProject.data.status)}`}>
-            {statusLabel(leadProject.data.status)}
-          </span>
-        </div>
-        {leadProject.data.coverImage ? (
-          <div class="showcase-img">
-            <Image
-              src={leadProject.data.coverImage}
-              alt={leadProject.data.coverAlt || `Tampilan ${leadProject.data.title}`}
-              widths={[640, 1080]}
-              sizes="(max-width: 960px) 100vw, 48vw"
-              loading="eager"
-            />
-          </div>
-        ) : (
-          <div class="showcase-fallback">
-            <span>{leadProject.data.industry}</span>
-            <strong>{leadProject.data.title}</strong>
-          </div>
-        )}
-        <div class="showcase-foot">
-          <strong>{leadProject.data.title}</strong>
-          <span>{leadProject.data.year} &rarr;</span>
-        </div>
-      </a>
-
-      {secondaryProjects.length > 0 && (
-        <div class="showcase-strip">
-          {secondaryProjects.map((item) => (
-            <a class="strip-item" href={`/proyek/${item.data.slug}`}>
-              <span class="strip-cat">{item.data.category}</span>
-              <strong>{item.data.title}</strong>
-              <span class="strip-year">{item.data.year}</span>
-            </a>
-          ))}
-        </div>
-      )}
+  projects.length > 0 ? (
+    <div class="tumpukan" role="group" aria-label={t('Slide proyek unggulan', 'Featured project slides')}>
+      <ul class:list={['lapisan', { lima: projects.length > 4 }]}>
+        {projects.map(({ data: d }, index) => {
+          const { posisi, sembunyi } = posisiTumpukan(index, 0, projects.length);
+          return (
+            <li class:list={{ depan: posisi === 0, sembunyi }} style={`--p: ${posisi}; --j: ${Math.abs(posisi)}`}>
+              <a class="kartu" href={ke(`/proyek/${d.slug}`)} draggable="false">
+                <div class="kartu-gambar">
+                  {d.coverImage ? (
+                    <Image
+                      src={d.coverImage}
+                      alt={d.coverAlt || d.title}
+                      widths={[480, 800]}
+                      sizes="(max-width: 600px) 76vw, 384px"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      draggable="false"
+                    />
+                  ) : (
+                    <span>{d.industry}</span>
+                  )}
+                </div>
+                <div class="kartu-isi">
+                  <strong>{d.title}</strong>
+                  <p>{d.summary}</p>
+                  <div class="kartu-kaki">
+                    <span>
+                      <b>{displayClientName(d)}</b>
+                      {d.category}, {d.year}
+                    </span>
+                    <span class={`status-tag ${statusClassName(d.status)}`}>{statusLabel(d.status)}</span>
+                  </div>
+                </div>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   ) : (
-    <figure class="hero-architecture" aria-label="Gambaran ruang lingkup sistem yang dikembangkan Aqetra Dev">
+    <figure
+      class="hero-architecture"
+      aria-label={t(
+        'Gambaran ruang lingkup sistem yang dikembangkan Aqetra Dev',
+        'Overview of the systems Aqetra Dev develops',
+      )}
+    >
       <div class="arch-window">
         <div class="arch-chrome">
           <div class="chrome-dots" aria-hidden="true">
@@ -65,7 +68,7 @@ const secondaryProjects = projects.slice(1, 3);
             <span></span>
             <span></span>
           </div>
-          <span class="chrome-title">Sistem Operasional Terintegrasi — Aqetra Dev</span>
+          <span class="chrome-title">{t('Sistem Operasional Terintegrasi — Aqetra Dev', 'Integrated Operational System, Aqetra Dev')}</span>
         </div>
 
         <div class="arch-body">
@@ -73,12 +76,12 @@ const secondaryProjects = projects.slice(1, 3);
             <span class="layer-code">01 / APPLICATION LAYER</span>
             <div class="layer-nodes">
               <div class="node">
-                <strong>Portal Web &amp; Klien</strong>
-                <span>Akses cabang, mitra, dan pelanggan</span>
+                <strong>{t('Portal Web & Klien', 'Web & Client Portal')}</strong>
+                <span>{t('Akses cabang, mitra, dan pelanggan', 'Access for branches, partners, and customers')}</span>
               </div>
               <div class="node">
-                <strong>Dashboard Manajemen</strong>
-                <span>Pemantauan operasional &amp; pelaporan</span>
+                <strong>{t('Dashboard Manajemen', 'Management Dashboard')}</strong>
+                <span>{t('Pemantauan operasional & pelaporan', 'Operational monitoring & reporting')}</span>
               </div>
             </div>
           </div>
@@ -91,8 +94,10 @@ const secondaryProjects = projects.slice(1, 3);
             <span class="layer-code">02 / CORE BUSINESS ENGINE</span>
             <div class="layer-nodes">
               <div class="node">
-                <strong>ERP &amp; Alur Kerja Custom</strong>
-                <span>Persediaan, pengadaan, produksi, dan persetujuan</span>
+                <strong>{t('ERP & Alur Kerja Custom', 'Custom ERP & Workflow')}</strong>
+                <span>
+                  {t('Persediaan, pengadaan, produksi, dan persetujuan', 'Inventory, procurement, production, and approvals')}
+                </span>
               </div>
             </div>
           </div>
@@ -105,132 +110,220 @@ const secondaryProjects = projects.slice(1, 3);
             <span class="layer-code">03 / DATA &amp; INTEGRATION LAYER</span>
             <div class="layer-nodes">
               <div class="node">
-                <strong>Basis Data Terstruktur</strong>
-                <span>Audit trail &amp; konsistensi data</span>
+                <strong>{t('Basis Data Terstruktur', 'Structured Database')}</strong>
+                <span>{t('Audit trail & konsistensi data', 'Audit trail & data consistency')}</span>
               </div>
               <div class="node">
-                <strong>Integrasi Antar Aplikasi</strong>
-                <span>Akuntansi, pembayaran, dan layanan eksternal</span>
+                <strong>{t('Integrasi Antar Aplikasi', 'Application Integration')}</strong>
+                <span>
+                  {t('Akuntansi, pembayaran, dan layanan eksternal', 'Accounting, payments, and external services')}
+                </span>
               </div>
             </div>
           </div>
         </div>
       </div>
       <figcaption>
-        Gambaran arsitektur berlapis yang kami terapkan saat merancang sistem web, ERP custom, dan integrasi bisnis.
+        {t(
+          'Gambaran arsitektur berlapis yang kami terapkan saat merancang sistem web, ERP custom, dan integrasi bisnis.',
+          'The layered architecture we use when designing web systems, custom ERP, and business integrations.',
+        )}
       </figcaption>
     </figure>
   )
 }
 
+<script>
+  import { posisiTumpukan } from '../../lib/tumpukan';
+
+  const lapisan = document.querySelector<HTMLElement>('.lapisan');
+  if (lapisan && lapisan.children.length > 1) {
+    const kartu = [...lapisan.children] as HTMLElement[];
+    let aktif = 0;
+
+    const susun = () =>
+      kartu.forEach((k, i) => {
+        const { posisi, sembunyi } = posisiTumpukan(i, aktif, kartu.length);
+        k.style.setProperty('--p', String(posisi));
+        k.style.setProperty('--j', String(Math.abs(posisi)));
+        k.classList.toggle('depan', posisi === 0);
+        k.classList.toggle('sembunyi', sembunyi);
+      });
+    const tampilkan = (index: number) => {
+      aktif = (index + kartu.length) % kartu.length;
+      susun();
+    };
+    const indexDari = (e: Event) => kartu.indexOf((e.target as Element).closest('li')!);
+
+    // Pengguna keyboard berpindah proyek dengan Tab: card yang difokus maju ke depan.
+    lapisan.addEventListener('focusin', (e) => {
+      if ((e.target as Element).matches(':focus-visible')) tampilkan(indexDari(e));
+    });
+
+    let mulai: number | null = null;
+    let diusap = false;
+    lapisan.addEventListener('pointerdown', (e) => {
+      mulai = e.clientX;
+      diusap = false;
+    });
+    addEventListener('pointercancel', () => (mulai = null));
+    addEventListener('pointerup', (e) => {
+      const jarak = mulai === null ? 0 : e.clientX - mulai;
+      mulai = null;
+      if (Math.abs(jarak) < 40) return;
+      diusap = true;
+      tampilkan(aktif + (jarak < 0 ? 1 : -1));
+    });
+    lapisan.addEventListener('click', (e) => {
+      const index = indexDari(e);
+      if (diusap) {
+        // Usapan tidak boleh ikut membuka studi kasus.
+        e.preventDefault();
+      } else if (index >= 0 && index !== aktif) {
+        // Klik pertama pada card samping membawanya ke depan, klik berikutnya membukanya.
+        e.preventDefault();
+        tampilkan(index);
+      }
+      diusap = false;
+    });
+
+    lapisan.classList.add('siap');
+  }
+</script>
+
 <style>
-  .hero-showcase {
-    display: grid;
-    gap: 1rem;
+  .tumpukan {
+    overflow-x: clip;
   }
 
-  .showcase-primary {
-    display: block;
-    border: 1px solid var(--border);
+  .lapisan {
+    --geser: 30%;
+    display: grid;
+    grid-template-columns: min(64%, 24rem);
+    justify-content: center;
+    padding-bottom: 2.75rem;
+    isolation: isolate;
+  }
+
+  .lapisan.lima {
+    --geser: 27%;
+    grid-template-columns: min(56%, 24rem);
+  }
+
+  .lapisan.siap {
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .lapisan li {
+    position: relative;
+    grid-area: 1 / 1;
+    z-index: calc(5 - var(--j));
+    transform: translateX(calc(var(--p) * var(--geser))) scale(calc(1 - var(--j) * 0.1));
     border-radius: var(--radius-lg);
+    box-shadow: 0 16px 36px var(--shadow); /* memisahkan lapisan card */
+    transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.4, 1), opacity 0.3s ease;
+  }
+
+  /* Card di belakang dipudarkan supaya card depan menjadi fokus. */
+  .lapisan li::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--surface-strong);
+    opacity: calc(var(--j) * 0.38);
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+
+  .lapisan .sembunyi {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .kartu {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid var(--border);
+    border-radius: inherit;
     overflow: hidden;
     background: var(--bg);
+    color: var(--ink-muted);
     text-decoration: none;
-    box-shadow: 0 12px 32px rgb(7 25 51 / 0.06);
-    transition: border-color 0.16s ease;
   }
 
-  .showcase-primary:hover {
-    border-color: var(--accent);
-  }
-
-  .showcase-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.85rem 1.15rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
-  }
-
-  .bar-cat {
-    font-size: 0.8125rem;
-    font-weight: 650;
+  .kartu:hover {
     color: var(--ink-muted);
   }
 
-  .showcase-img {
+  .depan .kartu:hover {
+    border-color: var(--accent);
+  }
+
+  .kartu-gambar {
+    display: grid;
+    place-items: center;
     aspect-ratio: 16 / 10;
     overflow: hidden;
     background: var(--surface);
   }
 
-  .showcase-img img {
+  .kartu-gambar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  .showcase-fallback {
-    display: grid;
-    gap: 0.5rem;
-    padding: 2.5rem 1.5rem;
-    background: var(--surface);
+  .kartu-isi {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.25rem;
+  }
+
+  .kartu-isi strong {
+    font-size: 1.0625rem;
+    line-height: 1.35;
     color: var(--ink);
   }
 
-  .showcase-foot {
+  .kartu-isi p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .kartu-kaki {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.15rem;
+    gap: 0.5rem 0.75rem;
+    margin-top: auto;
+    padding-top: 0.9rem;
     border-top: 1px solid var(--border);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .kartu-kaki b {
+    display: block;
     color: var(--ink);
   }
 
-  .showcase-foot strong {
-    font-size: 1rem;
-  }
-
-  .showcase-foot span {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--accent);
-    white-space: nowrap;
-  }
-
-  .showcase-strip {
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  }
-
-  .strip-item {
-    display: grid;
-    gap: 0.2rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    text-decoration: none;
-    color: var(--ink);
-    transition: border-color 0.15s ease;
-  }
-
-  .strip-item:hover {
-    border-color: var(--accent);
-  }
-
-  .strip-cat,
-  .strip-year {
-    font-size: 0.75rem;
-    color: var(--ink-subtle);
-  }
-
-  .strip-item strong {
-    font-size: 0.9375rem;
+  @media (max-width: 37.5rem) {
+    .lapisan,
+    .lapisan.lima {
+      --geser: 20%;
+      grid-template-columns: 78%;
+    }
   }
 
   /* Architectural blueprint fallback when no published projects exist yet */
@@ -243,7 +336,7 @@ const secondaryProjects = projects.slice(1, 3);
     border-radius: var(--radius-lg);
     overflow: hidden;
     background: var(--bg);
-    box-shadow: 0 14px 36px rgb(7 25 51 / 0.06);
+    box-shadow: 0 14px 36px var(--shadow);
   }
 
   .arch-chrome {
@@ -290,7 +383,7 @@ const secondaryProjects = projects.slice(1, 3);
 
   .arch-layer.is-core {
     border-color: var(--accent);
-    background: var(--ink);
+    background: var(--panel);
     color: #ffffff;
   }
 

@@ -22,6 +22,17 @@ test('pesan proyek utuh setelah di-encode, termasuk karakter khusus, emoji, dan 
   assert.match(pesan, /Target waktu: Q3 2026/);
 });
 
+test('pesan berbahasa Inggris tidak menyisakan label Indonesia', () => {
+  const pesan = susunPesan(
+    { nama: 'Ann', perusahaan: 'Acme', kontakPengirim: 'a@b.co', jenisProyek: 'ERP', kebutuhan: 'Stock', anggaran: 'TBD', targetWaktu: 'Q3' },
+    'en',
+  );
+  assert.equal(
+    pesan,
+    'Hello Aqetra Dev, I am Ann from Acme.\n\nContact: a@b.co\nProject type: ERP\nNeeds: Stock\nEstimated budget: TBD\nTarget timeline: Q3',
+  );
+});
+
 test('tautanWa mengembalikan string kosong jika nomor belum dikonfigurasi', () => {
   assert.equal(tautanWa('Halo', ''), '');
 });

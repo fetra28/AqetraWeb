@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { pakaiBahasa } from '../lib/bahasa';
 import { filterPublishedProjects } from '../lib/projects';
 
 const staticPaths = ['/', '/proyek', '/keahlian', '/tentang', '/kontak', '/kebijakan-privasi'];
@@ -7,7 +8,8 @@ const staticPaths = ['/', '/proyek', '/keahlian', '/tentang', '/kontak', '/kebij
 export const GET: APIRoute = async ({ site }) => {
   const publishedProjects = filterPublishedProjects(await getCollection('projects'));
   const projectPaths = publishedProjects.map((p) => `/proyek/${p.data.slug}`);
-  const allPaths = [...staticPaths, ...projectPaths];
+  const { ke } = pakaiBahasa({ pathname: '/' });
+  const allPaths = [...staticPaths, ...projectPaths].flatMap((path) => [path, ke(path, 'en')]);
 
   const base = site ? site.toString().replace(/\/$/, '') : '';
   const urls = allPaths

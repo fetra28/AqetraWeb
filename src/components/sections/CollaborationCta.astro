@@ -1,27 +1,33 @@
 ---
+import { pakaiBahasa } from '../../lib/bahasa';
 import { kontak } from '../../lib/situs';
 import { pesanAwal, tautanWa } from '../../lib/whatsapp';
 
-const waLink = tautanWa(pesanAwal.konsultasi);
+const { bhs, ke, t } = pakaiBahasa(Astro.url);
+const waLink = tautanWa(pesanAwal.konsultasi[bhs]);
 ---
 
 <section class="cta-section">
   <div class="container cta-box">
     <div class="cta-copy">
-      <span class="eyebrow">Kolaborasi</span>
+      <span class="eyebrow">{t('Kolaborasi', 'Collaboration')}</span>
       <h2>Let's build something that works for your business.</h2>
       <p>
-        Ceritakan kebutuhan dan tantangan operasional bisnis Anda. Kami akan membantu mengevaluasi pendekatan teknologi
-        yang sesuai.
+        {
+          t(
+            'Ceritakan kebutuhan dan tantangan operasional bisnis Anda. Kami akan membantu mengevaluasi pendekatan teknologi yang sesuai.',
+            'Tell us about the operational needs and challenges of your business. We will help you evaluate the right technology approach.',
+          )
+        }
       </p>
     </div>
 
     <div class="cta-actions">
-      <a class="btn btn-primary" href="/kontak">Mulai Diskusi</a>
+      <a class="btn btn-primary" href={ke('/kontak')}>{t('Mulai Diskusi', 'Start a Discussion')}</a>
       {
         waLink && (
           <a class="btn btn-outline-light" href={waLink} target="_blank" rel="noopener">
-            Chat via WhatsApp
+            {t('Chat via WhatsApp', 'Chat on WhatsApp')}
           </a>
         )
       }
@@ -41,7 +47,7 @@ const waLink = tautanWa(pesanAwal.konsultasi);
     align-items: center;
     padding: clamp(2.25rem, 5vw, 4rem);
     border-radius: var(--radius-lg);
-    background: var(--ink);
+    background: var(--panel);
     color: #d6e2f0;
   }
 

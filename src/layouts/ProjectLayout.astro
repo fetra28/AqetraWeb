@@ -3,15 +3,18 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Base from './Base.astro';
 import CollaborationCta from '../components/sections/CollaborationCta.astro';
+import { pakaiBahasa } from '../lib/bahasa';
 import { displayClientName, statusClassName, statusLabel, TECH_GROUPS, type TechGroup } from '../lib/projects';
 import { studio } from '../lib/situs';
 
 interface Props {
   project: CollectionEntry<'projects'>;
   nextProject?: CollectionEntry<'projects'> | null;
+  tanpaTerjemahan?: boolean;
 }
 
-const { project, nextProject = null } = Astro.props;
+const { project, nextProject = null, tanpaTerjemahan = false } = Astro.props;
+const { ke, t } = pakaiBahasa(Astro.url);
 const d = project.data;
 const clientName = displayClientName(d);
 
@@ -21,9 +24,9 @@ const groupedTech = TECH_GROUPS.map((group: TechGroup) => ({
 })).filter((g) => g.items.length > 0);
 
 const breadcrumbItems = [
-  { name: 'Beranda', path: '/' },
-  { name: 'Proyek', path: '/proyek' },
-  { name: d.title, path: `/proyek/${d.slug}` },
+  { name: t('Beranda', 'Home'), path: ke('/') },
+  { name: t('Proyek', 'Projects'), path: ke('/proyek') },
+  { name: d.title, path: ke(`/proyek/${d.slug}`) },
 ];
 
 const breadcrumbSchema = {
@@ -38,14 +41,14 @@ const breadcrumbSchema = {
 };
 
 const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
-  public: 'Publik (dengan izin klien)',
-  anonymous: 'Anonim (nama klien dijaga)',
-  internal: 'Produk / Inisiatif Internal',
+  public: t('Publik (dengan izin klien)', 'Public (with client permission)'),
+  anonymous: t('Anonim (nama klien dijaga)', 'Anonymous (client name withheld)'),
+  internal: t('Produk / Inisiatif Internal', 'Internal product / initiative'),
 };
 ---
 
 <Base
-  judul={`${d.title} — Studi Kasus | ${studio.nama}`}
+  judul={`${d.title}${t(' — Studi Kasus', ', Case Study')} | ${studio.nama}`}
   deskripsi={d.summary}
   structuredData={breadcrumbSchema}
 >
@@ -77,11 +80,23 @@ const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
         <p class="lead">{d.summary}</p>
 
         {
+          tanpaTerjemahan && (
+            <p class="confidentiality-note">This case study is currently available in Indonesian only.</p>
+          )
+        }
+
+        {
           d.confidentiality !== 'public' && (
             <p class="confidentiality-note">
               {d.confidentiality === 'restricted'
-                ? 'Sebagian detail teknis, data operasional, dan identitas klien disamarkan sesuai perjanjian kerahasiaan.'
-                : 'Tampilan dan data pada studi kasus ini menggunakan data demonstrasi yang telah disanitasi.'}
+                ? t(
+                    'Sebagian detail teknis, data operasional, dan identitas klien disamarkan sesuai perjanjian kerahasiaan.',
+                    'Some technical details, operational data, and the client identity are disguised in line with a confidentiality agreement.',
+                  )
+                : t(
+                    'Tampilan dan data pada studi kasus ini menggunakan data demonstrasi yang telah disanitasi.',
+                    'The screens and data in this case study use sanitized demonstration data.',
+                  )}
             </p>
           )
         }
@@ -94,7 +109,7 @@ const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
           <figure>
             <Image
               src={d.coverImage}
-              alt={d.coverAlt || `Tampilan utama ${d.title}`}
+              alt={d.coverAlt || d.title}
               widths={[720, 1200]}
               sizes="(max-width: 768px) 100vw, 1160px"
               loading="eager"
@@ -106,23 +121,23 @@ const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
 
     <section class="section">
       <div class="container case-grid">
-        <aside class="overview-panel" aria-label="Ringkasan proyek">
+        <aside class="overview-panel" aria-label={t('Ringkasan proyek', 'Project summary')}>
           <h2>Project Overview</h2>
           <dl class="overview-list">
             <div>
-              <dt>Klien</dt>
+              <dt>{t('Klien', 'Client')}</dt>
               <dd>{clientName}</dd>
             </div>
             <div>
-              <dt>Industri</dt>
+              <dt>{t('Industri', 'Industry')}</dt>
               <dd>{d.industry}</dd>
             </div>
             <div>
-              <dt>Kategori</dt>
+              <dt>{t('Kategori', 'Category')}</dt>
               <dd>{d.category}</dd>
             </div>
             <div>
-              <dt>Periode</dt>
+              <dt>{t('Periode', 'Period')}</dt>
               <dd>{d.year}</dd>
             </div>
             <div>
@@ -132,11 +147,11 @@ const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
               </dd>
             </div>
             <div>
-              <dt>Keterbukaan Klien</dt>
+              <dt>{t('Keterbukaan Klien', 'Client Disclosure')}</dt>
               <dd>{disclosureLabel[d.clientDisclosure]}</dd>
             </div>
             <div>
-              <dt>Tanggung Jawab Tim</dt>
+              <dt>{t('Tanggung Jawab Tim', 'Team Responsibilities')}</dt>
               <dd>
                 <ul class="resp-list">
                   {d.responsibilities.map((r) => <li>{r}</li>)}
@@ -148,7 +163,7 @@ const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
           {
             d.links && d.links.length > 0 && (
               <div class="project-links">
-                <h3>Tautan Terkait</h3>
+                <h3>{t('Tautan Terkait', 'Related Links')}</h3>
                 <ul>
                   {d.links.map((link) => (
                     <li>
@@ -173,19 +188,19 @@ const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
 
           <section class="case-block">
             <span class="block-label">02 — The Challenge</span>
-            <h2>Permasalahan Operasional</h2>
+            <h2>{t('Permasalahan Operasional', 'The Operational Problem')}</h2>
             <p>{d.challenge}</p>
           </section>
 
           <section class="case-block">
             <span class="block-label">03 — Our Approach</span>
-            <h2>Pendekatan Analisis &amp; Perancangan</h2>
+            <h2>{t('Pendekatan Analisis & Perancangan', 'Analysis & Design')}</h2>
             <p>{d.approach}</p>
           </section>
 
           <section class="case-block">
             <span class="block-label">04 — The Solution</span>
-            <h2>Solusi yang Dikembangkan</h2>
+            <h2>{t('Solusi yang Dikembangkan', 'What We Developed')}</h2>
             <p>{d.solution}</p>
           </section>
 
@@ -193,7 +208,7 @@ const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
             d.architectureSummary && (
               <section class="case-block">
                 <span class="block-label">05 — System Architecture</span>
-                <h2>Gambaran Arsitektur Sistem</h2>
+                <h2>{t('Gambaran Arsitektur Sistem', 'How the System Fits Together')}</h2>
                 <p>{d.architectureSummary}</p>
               </section>
             )
@@ -203,7 +218,7 @@ const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
             d.gallery && d.gallery.length > 0 && (
               <section class="case-block">
                 <span class="block-label">Project Gallery</span>
-                <h2>Antarmuka &amp; Alur Sistem</h2>
+                <h2>{t('Antarmuka & Alur Sistem', 'Interface & System Flow')}</h2>
                 <div class="gallery-grid">
                   {d.gallery.map((item) => (
                     <figure class="gallery-item">
@@ -226,7 +241,7 @@ const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
             groupedTech.length > 0 && (
               <section class="case-block">
                 <span class="block-label">Technology Stack</span>
-                <h2>Teknologi yang Digunakan</h2>
+                <h2>{t('Teknologi yang Digunakan', 'Technologies Used')}</h2>
                 <div class="tech-groups">
                   {groupedTech.map((g) => (
                     <div class="tech-group">
@@ -245,7 +260,7 @@ const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
 
           <section class="case-block">
             <span class="block-label">Results &amp; Impact</span>
-            <h2>Hasil Implementasi</h2>
+            <h2>{t('Hasil Implementasi', 'Implementation Results')}</h2>
             <ul class="outcomes-list">
               {d.outcomes.map((item) => <li>{item}</li>)}
             </ul>
@@ -259,14 +274,14 @@ const disclosureLabel: Record<typeof d.clientDisclosure, string> = {
         <section class="section-surface next-project">
           <div class="container next-inner">
             <div>
-              <span class="eyebrow">Proyek Berikutnya</span>
+              <span class="eyebrow">{t('Proyek Berikutnya', 'Next Project')}</span>
               <h2>
-                <a href={`/proyek/${nextProject.data.slug}`}>{nextProject.data.title}</a>
+                <a href={ke(`/proyek/${nextProject.data.slug}`)}>{nextProject.data.title}</a>
               </h2>
               <p>{nextProject.data.summary}</p>
             </div>
-            <a class="btn btn-outline" href={`/proyek/${nextProject.data.slug}`}>
-              Baca Studi Kasus &rarr;
+            <a class="btn btn-outline" href={ke(`/proyek/${nextProject.data.slug}`)}>
+              {t('Baca Studi Kasus', 'Read Case Study')} &rarr;
             </a>
           </div>
         </section>

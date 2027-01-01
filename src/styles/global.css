@@ -1,31 +1,40 @@
 :root {
-  color-scheme: light;
+  /* Mengikuti pengaturan perangkat; tombol tema di header memaksa salah satu lewat data-theme. */
+  color-scheme: light dark;
 
-  /* Brand & Neutrals — derived from Aqetra Dev logo */
-  --bg: #ffffff;
-  --surface: #f7f9fc;
-  --surface-strong: #edf2f8;
-  --ink: #071933;
-  --ink-muted: #42546d;
-  --ink-subtle: #5c6f89;
-  --accent: #0f5cc0;
-  --accent-hover: #0a4696;
-  --accent-soft: #e9f1fc;
-  --border: #d9e2ee;
-  --border-strong: #b8c7db;
+  /* Brand & Neutrals — derived from Aqetra Dev logo: light-dark(terang, gelap) */
+  --bg: light-dark(#ffffff, #0b1526);
+  --surface: light-dark(#f7f9fc, #101d33);
+  --surface-strong: light-dark(#edf2f8, #182842);
+  --ink: light-dark(#071933, #eef3fa);
+  --ink-muted: light-dark(#42546d, #b4c2d6);
+  --ink-subtle: light-dark(#5c6f89, #93a5bf);
+  --accent: light-dark(#0f5cc0, #74aef8);
+  --accent-hover: light-dark(#0a4696, #a3cbff);
+  --accent-soft: light-dark(#e9f1fc, #172c4d);
+  --border: light-dark(#d9e2ee, #24364f);
+  --border-strong: light-dark(#b8c7db, #40577a);
+
+  /* Panel navy dengan teks terang di kedua tema */
+  --panel: light-dark(#071933, #152744);
+  --island: light-dark(rgb(255 255 255 / 0.78), rgb(16 29 51 / 0.8));
+  --island-solid: light-dark(rgb(255 255 255 / 0.95), rgb(16 29 51 / 0.96));
+  --shadow: light-dark(rgb(7 25 51 / 0.14), rgb(0 0 0 / 0.45));
+  /* Logo memuat navy gelap, jadi butuh alas terang pada tema gelap. */
+  --logo-backing: light-dark(transparent, #ffffff);
 
   /* Semantic status tokens (WCAG AA contrast) */
-  --status-completed: #0f6b4b;
-  --status-completed-bg: #eaf6f1;
-  --status-dev: #0f5cc0;
-  --status-dev-bg: #e9f1fc;
-  --status-internal: #3730a3;
-  --status-internal-bg: #eef2ff;
-  --status-proto: #8a5200;
-  --status-proto-bg: #fef5e7;
-  --status-conf: #334155;
-  --status-conf-bg: #f1f5f9;
-  --error: #b3261e;
+  --status-completed: light-dark(#0f6b4b, #6fd3ac);
+  --status-completed-bg: light-dark(#eaf6f1, #12332b);
+  --status-dev: light-dark(#0f5cc0, #8cbcfa);
+  --status-dev-bg: light-dark(#e9f1fc, #172c4d);
+  --status-internal: light-dark(#3730a3, #b9b8ff);
+  --status-internal-bg: light-dark(#eef2ff, #24264f);
+  --status-proto: light-dark(#8a5200, #f0bd6c);
+  --status-proto-bg: light-dark(#fef5e7, #3a2b12);
+  --status-conf: light-dark(#334155, #c2cddc);
+  --status-conf-bg: light-dark(#f1f5f9, #25344a);
+  --error: light-dark(#b3261e, #ff9d94);
 
   /* Layout & Spacing */
   --container: 76rem;
@@ -34,6 +43,14 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 *,
@@ -195,7 +212,7 @@ select {
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-md);
   background: var(--ink);
-  color: #ffffff;
+  color: var(--bg);
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 650;
@@ -208,7 +225,7 @@ select {
 .btn:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--bg);
 }
 
 .btn:active {
@@ -219,13 +236,13 @@ select {
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--bg);
 }
 
 .btn-primary:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
-  color: #ffffff;
+  color: var(--bg);
 }
 
 .btn-outline {

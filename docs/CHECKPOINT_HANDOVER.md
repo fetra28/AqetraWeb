@@ -22,11 +22,15 @@ Repository `aqetra-web` telah ditransformasikan dari landing page layanan tungga
 - **Layouts & Components:**
   - `src/layouts/Base.astro` — Navigasi 5 menu (`Beranda`, `Proyek`, `Keahlian`, `Tentang Kami`, `Kontak`), active state, keyboard/Escape handling, JSON-LD `Organization` + `WebSite`, Open Graph + Twitter Card, dan draft banner.
   - `src/layouts/ProjectLayout.astro` — Layout studi kasus lengkap (Breadcrumb + `BreadcrumbList` JSON-LD, Project Overview, Background, Challenge, Approach, Solution, Architecture, Gallery, Tech Stack, Outcomes, Next Project).
-  - `src/components/sections/HeroPreview.astro` — Pratinjau proyek unggulan dinamis (dengan fallback arsitektur berlapis jika belum ada proyek `published: true`).
-  - `src/components/portfolio/ProjectCard.astro` — Varian `editorial` (Beranda) dan `catalog` (`/proyek`).
+  - `src/components/sections/HeroPreview.astro` — Slide card bertumpuk untuk proyek unggulan, maksimal 5 (dengan fallback arsitektur berlapis jika belum ada proyek `published: true`).
+  - `src/components/portfolio/ProjectCard.astro` — Card proyek untuk `/proyek` dan carousel Beranda.
+  - `src/components/portfolio/ProjectCarousel.astro` — Carousel card proyek unggulan di Beranda.
   - `src/components/ui/PageHeader.astro`, `src/components/ui/EmptyProjectsState.astro`, `src/components/sections/CollaborationCta.astro`, `src/components/sections/ProjectInquiryForm.astro`.
 - **Halaman & SEO:**
-  - `src/pages/index.astro`, `src/pages/proyek/index.astro`, `src/pages/proyek/[slug].astro`, `src/pages/keahlian.astro`, `src/pages/tentang.astro`, `src/pages/kontak.astro`, `src/pages/kebijakan-privasi.astro`, `src/pages/sitemap.xml.ts`.
+  - `src/pages/[...lang]/` berisi `index`, `proyek/index`, `proyek/[slug]`, `keahlian`, `tentang`, `kontak`, dan `kebijakan-privasi`; masing-masing menghasilkan versi Indonesia dan Inggris (`/en`). `src/pages/sitemap.xml.ts` memuat keduanya.
+- **Bahasa & Tema:**
+  - `src/lib/bahasa.ts` (bahasa dari alamat, `t()`, `ke()`), `src/lib/proyekBahasa.ts` (proyek terbit sesuai bahasa), `src/content/projects-en/` (terjemahan studi kasus).
+  - Token `light-dark()` di `src/styles/global.css`, tombol tema dan bahasa di `src/layouts/Base.astro`.
   - `public/og-image.png` — Gambar Open Graph 1200×630 berbasis identitas logo Aqetra Dev.
 
 ### Dead Code yang Dihapus
@@ -39,9 +43,10 @@ Repository `aqetra-web` telah ditransformasikan dari landing page layanan tungga
 
 | Pemeriksaan | Hasil | Detail |
 | --- | --- | --- |
-| `npm test` | **LULUS (9/9)** | `src/lib/projects.test.ts` (6 test) + `src/lib/whatsapp.test.ts` (3 test) |
+| `npm test` | **LULUS (12/12)** | `projects`, `whatsapp`, `tumpukan`, dan `bahasa` di `src/lib/*.test.ts` |
 | `astro check` | **LULUS** | 24 file diperiksa: 0 errors, 0 warnings, 0 hints |
-| `astro build` | **LULUS** | 6 halaman statis + `sitemap.xml` terbangun dalam ~1.0 detik |
+| `astro build` | **LULUS** | 20 halaman statis + `sitemap.xml` |
+| Chrome, 2 bahasa x 2 tema | **LULUS** | 20 halaman: axe di 1280 dan 360px, tidak meluber di 320 sampai 1440px, tautan internal, form, tanpa JavaScript |
 | Link & Leak Audit (`dist/`) | **LULUS** | 0 broken internal links, 0 `[ISI]` placeholders, 0 kebocoran proyek `published: false`, seluruh JSON-LD valid |
 | Optimasi Gambar | **LULUS** | Logo otomatis dikonversi ke WebP (`1kB` & `2kB`); `public/og-image.png` terverifikasi visual |
 
